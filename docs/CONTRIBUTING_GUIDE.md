@@ -8,3 +8,5 @@
 
 - Zero AST or test failures
 - Zero 6-line duplicate windows across code or templates
+
+See [Weighted Drift Analytics](DRIFT_ANALYTICS.md) for category weight formulas.
