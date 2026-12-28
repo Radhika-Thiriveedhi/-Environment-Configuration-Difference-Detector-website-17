@@ -128,3 +128,13 @@ def api_diagnostics():
             "latest_drift": drift,
         }
     )
+
+
+@api_bp.route("/analytics/drift")
+def api_workspace_drift_analytics():
+    """Return weighted drift index and exposure summary across saved comparisons."""
+    from analyzer.drift_analytics import summarize_workspace_drift
+
+    rows = [ComparisonModel.get_by_id(int(r["id"])) for r in ComparisonModel.list_all(limit=25)]
+    loaded = [r for r in rows if r is not None]
+    return jsonify({"ok": True, "analytics": summarize_workspace_drift(loaded)})
