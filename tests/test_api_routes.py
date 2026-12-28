@@ -57,3 +57,8 @@ def test_api_env_summary_keys(app_factory):
     res = app_factory("envsum", seed_data=True).test_client().get("/api/environments/1/summary").get_json()
     assert res["environment"]["tier"] == "development"
     assert res["configs"][0]["key_count"] > 0
+
+
+def test_api_comparisons_nonempty_fields(app_factory):
+    items = app_factory("cmpflds", seed_data=True).test_client().get("/api/comparisons").get_json()["comparisons"]
+    assert all("risk_level" in c and "drift_score" in c for c in items)
