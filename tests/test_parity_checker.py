@@ -13,3 +13,8 @@ def test_audit_comparison_parity_gates():
 def test_rank_drifting_comparisons_order():
     ranked = rank_drifting_comparisons([{"id": 1, "risk_score": 20.0, "drift_score": 15.0}, {"id": 2, "risk_score": 75.0, "drift_score": 10.0}])
     assert ranked[0]["id"] == 2
+
+
+def test_parity_threshold_boundary():
+    assert audit_comparison_parity({"id": 5, "critical_count": 0, "drift_score": 25.0}, max_drift_pct=25.0)["aligned"] is True
+    assert audit_comparison_parity({"id": 6, "critical_count": 0, "drift_score": 25.1}, max_drift_pct=25.0)["aligned"] is False
