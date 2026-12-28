@@ -35,3 +35,11 @@ def test_normalizer_key_transforms():
     out = ConfigNormalizer.normalize({"AppConfig": {"maxRetries": 3, "api-url": " https://cw.local "}}, normalize_keys=True, trim_strings=True)
     assert out["app_config"]["max_retries"] == 3
     assert out["app_config"]["api_url"] == "https://cw.local"
+
+
+def test_canonical_type_bool_vs_int():
+    from comparator.config_normalizer import canonical_type_name
+
+    assert canonical_type_name(True) == "bool"
+    assert canonical_type_name(1) == "int"
+    assert canonical_type_name(None) == "null"
