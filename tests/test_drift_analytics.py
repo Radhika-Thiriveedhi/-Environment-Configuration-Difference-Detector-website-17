@@ -33,3 +33,7 @@ def test_drift_analytics_api_endpoints(app_factory):
     cid = client.get("/api/comparisons").get_json()["comparisons"][0]["id"]
     single = client.get(f"/api/comparisons/{cid}/drift-analytics").get_json()
     assert single["ok"] is True and single["analytics"]["comparison_id"] == cid
+
+
+def test_drift_analytics_missing_404(app_factory):
+    assert app_factory("dr404", seed_data=False).test_client().get("/api/comparisons/9999/drift-analytics").status_code == 404
