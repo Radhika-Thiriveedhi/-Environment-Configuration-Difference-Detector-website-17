@@ -18,3 +18,7 @@ def test_rank_drifting_comparisons_order():
 def test_parity_threshold_boundary():
     assert audit_comparison_parity({"id": 5, "critical_count": 0, "drift_score": 25.0}, max_drift_pct=25.0)["aligned"] is True
     assert audit_comparison_parity({"id": 6, "critical_count": 0, "drift_score": 25.1}, max_drift_pct=25.0)["aligned"] is False
+
+
+def test_rank_empty_comparisons():
+    assert rank_drifting_comparisons([]) == []
