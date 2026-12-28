@@ -55,3 +55,8 @@ def test_history_rerun_preset_comparison(app_factory):
     client.post("/compare", data={"action": "preset", "preset": "ini_dev_vs_prod"})
     cid = client.get("/api/comparisons").get_json()["comparisons"][0]["id"]
     assert client.post(f"/history/{cid}/rerun", follow_redirects=True).status_code == 200
+
+
+def test_history_rerun_missing_safe(app_factory):
+    resp = app_factory("hrunmis", seed_data=False).test_client().post("/history/9999/rerun", follow_redirects=True)
+    assert resp.status_code == 200 and b"not found" in resp.data
