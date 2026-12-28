@@ -63,3 +63,52 @@ def api_environment_summary(env_id: int):
         for cfg in ConfigurationModel.list_all(environment_id=env_id)
     ]
     return jsonify({"ok": True, "environment": env, "config_count": len(configs), "configs": configs})
+
+
+@api_bp.route("/comparisons")
+def api_list_comparisons():
+    """List persisted comparisons with optional risk_level filter."""
+    risk_level = request.args.get("risk_level", "all").strip()
+    search = request.args.get("q", "").strip() or None
+    rows = ComparisonModel.list_all(search=search, risk_level=risk_level, limit=50)
+    compact = [
+        {
+            "id": r["id"],
+            "title": r["title"],
+            "base_label": r["base_label"],
+            "target_label": r["target_label"],
+            "risk_level": r["risk_level"],
+            "risk_score": r["risk_score"],
+            "drift_score": r["drift_score"],
+            "verdict": r["verdict"],
+            "created_at": r["created_at"],
+        }
+        for r in rows
+    ]
+    return jsonify({"ok": True, "count": len(compact), "comparisons": compact})
+
+
+@api_bp.route("/comparisons/<int:comparison_id>/findings")
+def api_comparison_findings(comparison_id: int):
+    """Return security, environment, and diff counts for a single comparison run."""
+    comp, err = _load_comparison_or_404(comparison_id)
+    if err is not None:
+        return err
+    result = comp["result"]
+    severity = request.args.get("severity", "all").strip().lower()
+    sec = result["analysis"].get("security_findings", [])
+    env_f = result["analysis"].get("environment_findings", [])
+    if severity and severity != "all":
+        sec = [f for f in sec if str(f.get("severity", "")).lower() == severity]
+        env_f = [f for f in env_f if str(f.get("severity", "")).lower() == severity]
+    return jsonify(
+        {
+            "ok": True,
+            "comparison_id": comp["id"],
+            "title": comp["title"],
+            "risk": result["analysis"]["risk"],
+            "summary": result["summary"],
+            "security_findings": sec,
+            "environment_findings": env_f,
+        }
+    )
