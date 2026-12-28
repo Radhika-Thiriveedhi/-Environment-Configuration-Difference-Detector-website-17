@@ -1,0 +1,19 @@
+"""Unit and API tests for ConfigWatch engine diagnostics helpers."""
+
+from analyzer.diagnostics import summarize_drift_totals, summarize_engine_capabilities
+
+
+def test_engine_capabilities_summary(app_factory):
+    app = app_factory("diag", seed_data=False)
+    cap = summarize_engine_capabilities(app.config)
+    assert {"json", "yaml", "ini", "toml"}.issubset(set(cap["supported_formats"]))
+    assert "production" in cap["environment_tiers"]
+    assert cap["max_upload_mb"] == 5.0
+
+
+def test_api_diagnostics_endpoint(app_factory):
+    client = app_factory("diagapi", seed_data=True).test_client()
+    data = client.get("/api/diagnostics").get_json()
+    assert data["ok"] is True
+    assert "supported_formats" in data["capabilities"]
+    assert data["latest_drift"]["affected_section_count"] >= 0
