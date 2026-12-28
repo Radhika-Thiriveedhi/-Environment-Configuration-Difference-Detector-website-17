@@ -63,3 +63,26 @@ def api_environment_summary(env_id: int):
         for cfg in ConfigurationModel.list_all(environment_id=env_id)
     ]
     return jsonify({"ok": True, "environment": env, "config_count": len(configs), "configs": configs})
+
+
+@api_bp.route("/comparisons")
+def api_list_comparisons():
+    """List persisted comparisons with optional risk_level filter."""
+    risk_level = request.args.get("risk_level", "all").strip()
+    search = request.args.get("q", "").strip() or None
+    rows = ComparisonModel.list_all(search=search, risk_level=risk_level, limit=50)
+    compact = [
+        {
+            "id": r["id"],
+            "title": r["title"],
+            "base_label": r["base_label"],
+            "target_label": r["target_label"],
+            "risk_level": r["risk_level"],
+            "risk_score": r["risk_score"],
+            "drift_score": r["drift_score"],
+            "verdict": r["verdict"],
+            "created_at": r["created_at"],
+        }
+        for r in rows
+    ]
+    return jsonify({"ok": True, "count": len(compact), "comparisons": compact})
