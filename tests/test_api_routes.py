@@ -20,3 +20,10 @@ def test_api_comparisons_and_404s(app_factory):
     assert findings["ok"] is True and findings["comparison_id"] == cid
     assert client.get("/api/environments/9999/summary").status_code == 404
     assert client.get("/api/comparisons/9999/findings").status_code == 404
+
+
+def test_dashboard_stats_and_html(app_factory):
+    client = app_factory("dashst", seed_data=True).test_client()
+    assert client.get("/api/dashboard-stats").status_code == 200
+    dash = client.get("/dashboard")
+    assert dash.status_code == 200 and b"cwChartPayload" in dash.data
