@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}ConfigWatch — Catch Environment Drift Early{% endblock %}
+{% block breadcrumb %}Workspace / Overview{% endblock %}
+{% block page_title %}Environment Configuration Difference Detector{% endblock %}
+
+{% block content %}
+<section class="cw-hero-panel mb-4">
+  <div class="row g-4 align-items-center">
+    <div class="col-lg-7">
+      <div class="cw-kicker">LOCAL INFRASTRUCTURE AUDIT · NO EXTERNAL API KEYS</div>
+      <h2 class="cw-hero-heading">Spot missing settings, type mismatches, and leaked secrets before deploy.</h2>
+      <p class="cw-hero-copy">
+        ConfigWatch parses <code>.json</code>, <code>.yaml</code>, <code>.yml</code>, <code>.ini</code>,
+        <code>.cfg</code>, and <code>.toml</code> files into one canonical schema, compares Development, Testing,
+        Staging, and Production side by side, and flags unsafe configuration drift before a release goes out.
+      </p>
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        <a href="{{ url_for('comparison.compare') }}" class="btn btn-cw-brand">Open Diff Workbench</a>
+        <a href="{{ url_for('upload.upload_config') }}" class="btn btn-cw-charcoal">Upload Config Files</a>
+        <a href="{{ url_for('main.dashboard') }}" class="btn btn-cw-outline">View Telemetry Dashboard</a>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="cw-panel cw-panel-warm">
+        <div class="cw-panel-head">
+          <h3 class="cw-panel-title">Quick Environment Compare</h3>
+          <span class="cw-chip cw-chip-muted">Active Snapshots</span>
+        </div>
+        <form method="post" action="{{ url_for('comparison.compare') }}" class="cw-quick-form">
+          <input type="hidden" name="action" value="environments">
+          <div class="mb-3">
+            <label for="homeBaseEnv" class="form-label cw-label">Base Environment (Source)</label>
+            <select id="homeBaseEnv" name="base_env_id" class="form-select cw-input" required>
+              {% for env in environments %}
+                <option value="{{ env.id }}" {% if env.tier == 'staging' %}selected{% endif %}>
+                  {{ env.name }} {% if env.active_filename %}— {{ env.active_filename }}{% else %}(no active file){% endif %}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="homeTargetEnv" class="form-label cw-label">Target Environment (Verify)</label>
+            <select id="homeTargetEnv" name="target_env_id" class="form-select cw-input" required>
+              {% for env in environments %}
+                <option value="{{ env.id }}" {% if env.tier == 'production' %}selected{% endif %}>
+                  {{ env.name }} {% if env.active_filename %}— {{ env.active_filename }}{% else %}(no active file){% endif %}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="btn btn-cw-brand w-100">Run Comparison &amp; Security Audit</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Workspace Metrics Strip -->
+<section class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="cw-stat-card">
+      <div class="cw-stat-label">Environments</div>
+      <div class="cw-stat-value">{{ stats.environment_count }}</div>
+      <div class="cw-stat-meta">{{ stats.config_count }} saved snapshots</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="cw-stat-card">
+      <div class="cw-stat-label">Comparisons Run</div>
+      <div class="cw-stat-value">{{ stats.total_comparisons }}</div>
+      <div class="cw-stat-meta">Stored in SQLite</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="cw-stat-card">
+      <div class="cw-stat-label">Detected Differences</div>
+      <div class="cw-stat-value cw-text-warn">{{ stats.total_differences }}</div>
+      <div class="cw-stat-meta">{{ stats.total_missing }} missing · {{ stats.total_changed }} changed</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="cw-stat-card">
+      <div class="cw-stat-label">High &amp; Critical Risks</div>
+      <div class="cw-stat-value cw-text-danger">{{ stats.high_risk_findings }}</div>
+      <div class="cw-stat-meta">Avg risk {{ stats.avg_risk_score }}/100</div>
+    </div>
+  </div>
+</section>
+
+<!-- Sample Presets & Pipeline Routine -->
+<section class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="cw-panel h-100">
+      <div class="cw-panel-head">
+        <h3 class="cw-panel-title">Built-in Sample Comparisons</h3>
+        <span class="cw-chip cw-chip-muted">1-Click Walkthrough</span>
+      </div>
+      <div class="d-flex flex-column gap-2">
+        {% for preset in sample_presets %}
+          <form method="post" action="{{ url_for('comparison.compare') }}" class="cw-preset-row">
+            <input type="hidden" name="action" value="preset">
+            <input type="hidden" name="preset" value="{{ preset.id }}">
+            <div>
+              <div class="cw-preset-title">{{ preset.title }}</div>
+              <div class="cw-preset-sub">{{ preset.subtitle }}</div>
+            </div>
+            <button type="submit" class="btn btn-cw-outline btn-sm text-nowrap">Inspect Diff</button>
+          </form>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="cw-panel h-100">
+      <div class="cw-panel-head">
+        <h3 class="cw-panel-title">How ConfigWatch Audits Drift</h3>
+      </div>
+      <ol class="cw-pipeline-list">
+        <li><strong>Parse Formats:</strong> Unified ingestion for JSON, YAML, INI/CFG, and TOML.</li>
+        <li><strong>Normalize &amp; Flatten:</strong> Canonical nested dictionaries and dotted key paths.</li>
+        <li><strong>DeepDiff Detection:</strong> Missing keys, modified values, extra keys, and type shifts.</li>
+        <li><strong>Security &amp; Impact:</strong> Flags debug flags, hardcoded tokens, HTTP endpoints, and wildcard CORS.</li>
+        <li><strong>Export Audit Trail:</strong> Masked PDF (ReportLab), CSV (Pandas), and JSON reports.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- Recent Comparisons -->
+<section class="cw-panel">
+  <div class="cw-panel-head">
+    <h3 class="cw-panel-title">Recent Comparisons</h3>
+    <a href="{{ url_for('history.history') }}" class="cw-inline-link">Browse all history &rarr;</a>
+  </div>
+  {% if recent_comparisons %}
+    <div class="table-responsive">
+      <table class="table cw-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Comparison</th>
+            <th>Formats</th>
+            <th>Missing</th>
+            <th>Changed</th>
+            <th>Extra</th>
+            <th>Risk</th>
+            <th>Verdict</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for comp in recent_comparisons %}
+            <tr>
+              <td>
+                <a href="{{ url_for('comparison.view_comparison', comparison_id=comp.id) }}" class="cw-row-title">{{ comp.title }}</a>
+                <div class="cw-row-sub">{{ comp.created_at | fmt_time }}</div>
+              </td>
+              <td><span class="cw-mono-tag">{{ comp.base_format|upper }} &rarr; {{ comp.target_format|upper }}</span></td>
+              <td><span class="cw-count-pill cw-pill-danger">{{ comp.missing_count }}</span></td>
+              <td><span class="cw-count-pill cw-pill-warn">{{ comp.changed_count }}</span></td>
+              <td><span class="cw-count-pill cw-pill-olive">{{ comp.extra_count }}</span></td>
+              <td><span class="cw-sev-badge cw-sev-{{ comp.risk_level|lower }}">{{ comp.risk_level }} ({{ comp.risk_score }})</span></td>
+              <td class="cw-verdict-cell">{{ comp.verdict }}</td>
+              <td class="text-end">
+                <a href="{{ url_for('comparison.view_comparison', comparison_id=comp.id) }}" class="btn btn-cw-outline btn-sm">Open</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted mb-0">No comparisons run yet. Upload files or launch a sample comparison above.</p>
+  {% endif %}
+</section>
+{% endblock %}

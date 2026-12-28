@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — ConfigWatch{% endblock %}
+{% block breadcrumb %}Workspace / Dashboard{% endblock %}
+{% block page_title %}Configuration &amp; Risk Dashboard{% endblock %}
+
+{% block content %}
+<section class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="cw-stat-card cw-stat-accent">
+      <div class="cw-stat-label">Registered Environments</div>
+      <div class="cw-stat-value">{{ stats.environment_count }}</div>
+      <div class="cw-stat-meta">{{ stats.config_count }} config snapshots tracked</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="cw-stat-card">
+      <div class="cw-stat-label">Completed Audits</div>
+      <div class="cw-stat-value">{{ stats.total_comparisons }}</div>
+      <div class="cw-stat-meta">{{ stats.report_count }} exported PDF/CSV/JSON reports</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="cw-stat-card">
+      <div class="cw-stat-label">Total Drift Items</div>
+      <div class="cw-stat-value cw-text-warn">{{ stats.total_differences }}</div>
+      <div class="cw-stat-meta">Avg drift {{ stats.avg_drift_score }}% per run</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="cw-stat-card">
+      <div class="cw-stat-label">High &amp; Critical Findings</div>
+      <div class="cw-stat-value cw-text-danger">{{ stats.high_risk_findings }}</div>
+      <div class="cw-stat-meta">Mean risk score {{ stats.avg_risk_score }}/100</div>
+    </div>
+  </div>
+</section>
+
+<!-- Charts Row -->
+<section class="row g-4 mb-4">
+  <div class="col-lg-5">
+    <div class="cw-panel h-100">
+      <div class="cw-panel-head">
+        <h3 class="cw-panel-title">Drift Breakdown by Type</h3>
+        <span class="cw-chip cw-chip-muted">All Comparisons</span>
+      </div>
+      <div id="cwDriftBreakdownChart" class="cw-chart-box"></div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="cw-panel h-100">
+      <div class="cw-panel-head">
+        <h3 class="cw-panel-title">Risk &amp; Drift Trend Across Runs</h3>
+        <span class="cw-chip cw-chip-muted">0–100 Scale</span>
+      </div>
+      <div id="cwRiskTrendChart" class="cw-chart-box"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Environment Health & High-Risk Findings -->
+<section class="row g-4 mb-4">
+  <div class="col-lg-5">
+    <div class="cw-panel h-100">
+      <div class="cw-panel-head">
+        <h3 class="cw-panel-title">Environment Readiness</h3>
+        <a href="{{ url_for('environments.list_environments') }}" class="cw-inline-link">Manage &rarr;</a>
+      </div>
+      <div class="d-flex flex-column gap-2">
+        {% for env in environments %}
+          <div class="cw-env-row">
+            <div>
+              <div class="d-flex align-items-center gap-2">
+                <span class="cw-env-name">{{ env.name }}</span>
+                <span class="cw-tier-pill cw-tier-{{ env.tier }}">{{ env.tier }}</span>
+                {% if env.is_protected %}
+                  <span class="cw-chip cw-chip-protected">Protected</span>
+                {% endif %}
+              </div>
+              <div class="cw-row-sub">
+                {% if env.active_filename %}
+                  Active: <code>{{ env.active_filename }}</code> ({{ env.active_key_count }} keys)
+                {% else %}
+                  No active snapshot uploaded
+                {% endif %}
+              </div>
+            </div>
+            <a href="{{ url_for('environments.list_environments', inspect=env.id) }}" class="btn btn-cw-outline btn-sm">Inspect</a>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="cw-panel h-100">
+      <div class="cw-panel-head">
+        <h3 class="cw-panel-title">Recent Critical &amp; High Security Findings</h3>
+        <a href="{{ url_for('analysis.security_findings') }}" class="cw-inline-link">Security Center &rarr;</a>
+      </div>
+      {% if high_risk_findings %}
+        <div class="table-responsive">
+          <table class="table cw-table table-sm align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Severity</th>
+                <th>Key Path</th>
+                <th>Finding</th>
+                <th>Run</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for f in high_risk_findings %}
+                <tr>
+                  <td><span class="cw-sev-badge cw-sev-{{ f.severity|lower }}">{{ f.severity }}</span></td>
+                  <td><code>{{ f.key_path }}</code></td>
+                  <td>{{ f.title }}</td>
+                  <td>
+                    <a href="{{ url_for('analysis.security_findings', comparison_id=f.comparison_id) }}" class="cw-inline-link">
+                      #{{ f.comparison_id }}
+                    </a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-muted mb-0">No critical or high security findings recorded.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- Latest Section Breakdown -->
+{% if latest_comparison %}
+<section class="cw-panel">
+  <div class="cw-panel-head">
+    <div>
+      <h3 class="cw-panel-title">Latest Audit: {{ latest_comparison.title }}</h3>
+      <div class="cw-row-sub">Drift by top-level configuration section</div>
+    </div>
+    <a href="{{ url_for('comparison.view_comparison', comparison_id=latest_comparison.id) }}" class="btn btn-cw-brand btn-sm">
+      Inspect Side-by-Side
+    </a>
+  </div>
+  <div id="cwSectionDriftChart" class="cw-chart-box cw-chart-compact"></div>
+</section>
+{% endif %}
+
+<script id="cwChartPayload" type="application/json">{{ chart_payload | tojson }}</script>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

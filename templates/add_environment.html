@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if edit_mode else 'Add' }} Environment — ConfigWatch{% endblock %}
+{% block breadcrumb %}Configuration / Environments / {{ 'Edit' if edit_mode else 'New' }}{% endblock %}
+{% block page_title %}{{ 'Edit Environment: ' ~ env.name if edit_mode else 'Register New Environment' }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="cw-panel">
+      <div class="cw-panel-head">
+        <h3 class="cw-panel-title">Environment Metadata &amp; Policy</h3>
+        <a href="{{ url_for('environments.list_environments') }}" class="cw-inline-link">&larr; Back to Environments</a>
+      </div>
+
+      <form method="post">
+        <div class="mb-3">
+          <label for="envName" class="form-label cw-label">Environment Name *</label>
+          <input type="text" id="envName" name="name" class="form-control cw-input" required
+                 placeholder="e.g. Pre-Prod EU, Sandbox, Disaster Recovery"
+                 value="{{ env.name if env else request.form.get('name', '') }}">
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label for="envTier" class="form-label cw-label">Environment Tier *</label>
+            {% set current_tier = env.tier if env else request.form.get('tier', 'custom') %}
+            <select id="envTier" name="tier" class="form-select cw-input" required>
+              <option value="development" {% if current_tier == 'development' %}selected{% endif %}>Development</option>
+              <option value="testing" {% if current_tier == 'testing' %}selected{% endif %}>Testing</option>
+              <option value="staging" {% if current_tier == 'staging' %}selected{% endif %}>Staging</option>
+              <option value="production" {% if current_tier == 'production' %}selected{% endif %}>Production</option>
+              <option value="custom" {% if current_tier == 'custom' %}selected{% endif %}>Custom</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label for="envRegion" class="form-label cw-label">Cluster / Region</label>
+            <input type="text" id="envRegion" name="region" class="form-control cw-input"
+                   placeholder="e.g. us-east-1, eu-west-staging"
+                   value="{{ env.region if env else request.form.get('region', 'local-cluster') }}">
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="envOwner" class="form-label cw-label">Owning Team</label>
+          <input type="text" id="envOwner" name="owner_team" class="form-control cw-input"
+                 placeholder="e.g. Platform Engineering"
+                 value="{{ env.owner_team if env else request.form.get('owner_team', 'Platform Engineering') }}">
+        </div>
+
+        <div class="mb-3">
+          <label for="envDesc" class="form-label cw-label">Purpose / Notes</label>
+          <textarea id="envDesc" name="description" rows="3" class="form-control cw-input"
+                    placeholder="Describe deployment rules, traffic scope, or configuration guardrails...">{{ env.description if env else request.form.get('description', '') }}</textarea>
+        </div>
+
+        <div class="form-check mb-4">
+          <input class="form-check-input" type="checkbox" id="envProtected" name="is_protected" value="1"
+                 {% if (env and env.is_protected) or request.form.get('is_protected') %}checked{% endif %}>
+          <label class="form-check-label" for="envProtected">
+            Treat as protected environment (strictly flags debug flags, plaintext HTTP, wildcard CORS, and hardcoded credentials)
+          </label>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-cw-brand">
+            {{ 'Save Changes' if edit_mode else 'Create Environment' }}
+          </button>
+          <a href="{{ url_for('environments.list_environments') }}" class="btn btn-cw-outline">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

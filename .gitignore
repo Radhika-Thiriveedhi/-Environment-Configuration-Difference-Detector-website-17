@@ -1,0 +1,39 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Environment variables & local secrets
+.env
+.env.local
+
+# Uploaded runtime configurations (keep folder tracked)
+uploads/*
+!uploads/.gitkeep
+
+# Generated PDF/CSV/JSON reports (keep folder tracked)
+generated_reports/*
+!generated_reports/.gitkeep
+
+# SQLite runtime journals (keep schema/seed behavior automatic)
+instance/*.db-journal
+instance/*.db-wal
+instance/*.db-shm
+instance/*.sqlite*
+
+# IDE & OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

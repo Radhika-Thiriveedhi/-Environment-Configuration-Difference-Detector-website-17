@@ -1,0 +1,46 @@
+app:
+  name: OrderFlow API
+  environment: staging
+  debug: false
+  host: 0.0.0.0
+  port: 8080
+  workers: 4
+  log_level: INFO
+  timezone: UTC
+
+database:
+  engine: postgresql
+  host: staging-db.orderflow.internal
+  port: 5432
+  name: orderflow_staging
+  user: orderflow_stg
+  password: ${STAGING_DB_PASSWORD}
+  pool_size: 20
+  pool_timeout: 30
+  ssl_mode: require
+
+cache:
+  backend: redis
+  host: staging-redis.orderflow.internal
+  port: 6379
+  ttl_seconds: 300
+
+security:
+  secret_key: ${STAGING_APP_SECRET}
+  jwt_secret: ${STAGING_JWT_SECRET}
+  cors_origins:
+    - https://staging.orderflow.example.com
+  csrf_enabled: true
+  ssl_verify: true
+  rate_limit_per_minute: 180
+
+integrations:
+  payment_webhook_url: https://staging.orderflow.example.com/webhooks/payments
+  payment_api_key: ${STAGING_PAYMENT_API_KEY}
+  smtp_host: smtp.staging.orderflow.internal
+  smtp_port: 587
+
+features:
+  enable_swagger_docs: true
+  enable_beta_checkout: false
+  audit_logging: true

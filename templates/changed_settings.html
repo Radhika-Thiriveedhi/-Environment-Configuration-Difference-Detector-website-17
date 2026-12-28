@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Changed Settings — ConfigWatch{% endblock %}
+{% block breadcrumb %}Diagnostics / Changed Settings{% endblock %}
+{% block page_title %}Changed Values &amp; Data Type Shifts{% endblock %}
+
+{% block content %}
+<div class="cw-panel mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h3 class="cw-panel-title mb-1">{{ comparison.title if comparison else "No comparison selected" }}</h3>
+      {% if comparison %}
+        <div class="cw-row-sub">Comparing {{ comparison.base_label }} &rarr; {{ comparison.target_label }}</div>
+      {% endif %}
+    </div>
+    <form method="get" action="{{ url_for('analysis.changed_settings') }}" class="d-flex align-items-center gap-2">
+      <label class="cw-label mb-0 text-nowrap">Audit Run:</label>
+      <select name="comparison_id" class="form-select form-select-sm cw-input" onchange="this.form.submit()">
+        {% for c in all_comparisons %}
+          <option value="{{ c.id }}" {% if comparison and c.id == comparison.id %}selected{% endif %}>#{{ c.id }} — {{ c.title }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+</div>
+
+{% if comparison %}
+  {% set type_list = comparison.result.type_changes %}
+  {% set changed_list = comparison.result.changed %}
+
+  {% if type_list %}
+  <div class="cw-panel mb-4">
+    <div class="cw-panel-head">
+      <h3 class="cw-panel-title">Data Type Mismatches ({{ type_list|length }})</h3>
+      <span class="cw-sev-badge cw-sev-high">Schema Risk</span>
+    </div>
+    <div class="table-responsive">
+      <table class="table cw-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Key Path</th>
+            <th>Base Value &amp; Type</th>
+            <th>Target Value &amp; Type</th>
+            <th>Impact</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in type_list %}
+            <tr>
+              <td><code>{{ item.key_path }}</code></td>
+              <td><code>{{ item.base_preview }}</code> <span class="cw-mono-tag">{{ item.base_type }}</span></td>
+              <td><code>{{ item.target_preview }}</code> <span class="cw-mono-tag cw-tag-warn">{{ item.target_type }}</span></td>
+              <td class="cw-impact-cell">{{ item.impact }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="cw-panel">
+    <div class="cw-panel-head">
+      <h3 class="cw-panel-title">Modified Setting Values ({{ changed_list|length }})</h3>
+      <a href="{{ url_for('comparison.view_comparison', comparison_id=comparison.id) }}" class="cw-inline-link">Side-by-side view &rarr;</a>
+    </div>
+    {% if changed_list %}
+      <div class="table-responsive">
+        <table class="table cw-table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Severity</th>
+              <th>Key Path</th>
+              <th>Base Value</th>
+              <th>Target Value</th>
+              <th>Impact Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in changed_list %}
+              <tr>
+                <td><span class="cw-sev-badge cw-sev-{{ item.severity }}">{{ item.severity }}</span></td>
+                <td>
+                  <code>{{ item.key_path }}</code>
+                  {% if item.is_sensitive %}<span class="cw-lock-tag">masked</span>{% endif %}
+                </td>
+                <td><code>{{ item.base_preview }}</code></td>
+                <td><code>{{ item.target_preview }}</code></td>
+                <td class="cw-impact-cell">{{ item.impact }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-muted mb-0">No value modifications detected for shared keys.</p>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

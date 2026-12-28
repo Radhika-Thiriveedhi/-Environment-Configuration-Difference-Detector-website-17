@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+{% block title %}Compare Workbench — ConfigWatch{% endblock %}
+{% block breadcrumb %}Configuration / Compare Workbench{% endblock %}
+{% block page_title %}Configuration Comparison Workbench{% endblock %}
+
+{% block content %}
+<!-- Collapsible Launcher Card -->
+<section class="cw-panel mb-4">
+  <div class="cw-panel-head">
+    <div>
+      <h3 class="cw-panel-title">Run New Comparison</h3>
+      <div class="cw-row-sub">Compare saved environment snapshots, upload two files, or paste raw config snippets</div>
+    </div>
+    <button class="btn btn-cw-outline btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#cwCompareLauncher" aria-expanded="{{ 'false' if comparison else 'true' }}">
+      Toggle Launcher
+    </button>
+  </div>
+
+  <div class="collapse {% if not comparison %}show{% endif %}" id="cwCompareLauncher">
+    <ul class="nav cw-tabs mb-3" role="tablist">
+      <li class="nav-item"><button class="cw-tab-btn active" data-bs-toggle="tab" data-bs-target="#cmpSaved" type="button">Saved Snapshots</button></li>
+      <li class="nav-item"><button class="cw-tab-btn" data-bs-toggle="tab" data-bs-target="#cmpUpload" type="button">Upload Files</button></li>
+      <li class="nav-item"><button class="cw-tab-btn" data-bs-toggle="tab" data-bs-target="#cmpPaste" type="button">Paste Text</button></li>
+    </ul>
+
+    <div class="tab-content">
+      <!-- Saved Snapshots -->
+      <div class="tab-pane fade show active" id="cmpSaved">
+        <form method="post" action="{{ url_for('comparison.compare') }}">
+          <input type="hidden" name="action" value="saved">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+              <label class="form-label cw-label">Base Snapshot (Expected / Source)</label>
+              <select name="base_config_id" class="form-select cw-input" required>
+                {% for cfg in configs %}
+                  <option value="{{ cfg.id }}" {% if comparison and comparison.base_config_id == cfg.id %}selected{% endif %}>
+                    {{ cfg.environment_name }} — {{ cfg.original_filename }} ({{ cfg.file_format|upper }}, {{ cfg.version_label }})
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-5">
+              <label class="form-label cw-label">Target Snapshot (Verify)</label>
+              <select name="target_config_id" class="form-select cw-input" required>
+                {% for cfg in configs %}
+                  <option value="{{ cfg.id }}" {% if (comparison and comparison.target_config_id == cfg.id) or (not comparison and loop.index == 4) %}selected{% endif %}>
+                    {{ cfg.environment_name }} — {{ cfg.original_filename }} ({{ cfg.file_format|upper }}, {{ cfg.version_label }})
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-2">
+              <button type="submit" class="btn btn-cw-brand w-100">Compare</button>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap gap-3 mt-2">
+            <label class="form-check-label small">
+              <input type="checkbox" class="form-check-input me-1" name="normalize_keys" value="1"> Normalize camelCase/kebab-case keys
+            </label>
+            <label class="form-check-label small">
+              <input type="checkbox" class="form-check-input me-1" name="trim_strings" value="1"> Trim whitespace around string values
+            </label>
+          </div>
+        </form>
+      </div>
+
+      <!-- Direct Upload -->
+      <div class="tab-pane fade" id="cmpUpload">
+        <form method="post" action="{{ url_for('comparison.compare') }}" enctype="multipart/form-data">
+          <input type="hidden" name="action" value="files">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+              <label class="form-label cw-label">Base Config File (.json, .yaml, .ini, .toml)</label>
+              <input type="file" name="base_file" class="form-control cw-input" accept=".json,.yaml,.yml,.ini,.cfg,.toml" required>
+            </div>
+            <div class="col-md-5">
+              <label class="form-label cw-label">Target Config File</label>
+              <input type="file" name="target_file" class="form-control cw-input" accept=".json,.yaml,.yml,.ini,.cfg,.toml" required>
+            </div>
+            <div class="col-md-2">
+              <button type="submit" class="btn btn-cw-brand w-100">Upload &amp; Diff</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Inline Paste -->
+      <div class="tab-pane fade" id="cmpPaste">
+        <form method="post" action="{{ url_for('comparison.compare') }}">
+          <input type="hidden" name="action" value="paste">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="d-flex gap-2 mb-2">
+                <input type="text" name="base_label" class="form-control form-control-sm cw-input" value="Development (Snippet)">
+                <select name="base_format" class="form-select form-select-sm cw-input" style="max-width: 115px;">
+                  <option value="json" selected>JSON</option>
+                  <option value="yaml">YAML</option>
+                  <option value="ini">INI</option>
+                  <option value="toml">TOML</option>
+                </select>
+              </div>
+              <textarea name="base_text" rows="6" class="form-control cw-input cw-code-textarea" required placeholder='{"app": {"debug": true, "port": 5000}}'></textarea>
+            </div>
+            <div class="col-md-6">
+              <div class="d-flex gap-2 mb-2">
+                <input type="text" name="target_label" class="form-control form-control-sm cw-input" value="Production (Snippet)">
+                <select name="target_format" class="form-select form-select-sm cw-input" style="max-width: 115px;">
+                  <option value="json">JSON</option>
+                  <option value="yaml" selected>YAML</option>
+                  <option value="ini">INI</option>
+                  <option value="toml">TOML</option>
+                </select>
+              </div>
+              <textarea name="target_text" rows="6" class="form-control cw-input cw-code-textarea" required placeholder="app:&#10;  debug: false&#10;  port: 8080"></textarea>
+            </div>
+          </div>
+          <div class="mt-3">
+            <button type="submit" class="btn btn-cw-brand">Compare Pasted Snippets</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if comparison %}
+  {% set summary = comparison.result.summary %}
+  {% set analysis = comparison.result.analysis %}
+
+  <!-- Comparison Header & Export Bar -->
+  <section class="cw-panel mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+      <div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+          <span class="cw-mono-tag">#{{ comparison.id }}</span>
+          <h2 class="cw-comp-title mb-0">{{ comparison.title }}</h2>
+          <span class="cw-sev-badge cw-sev-{{ comparison.risk_level|lower }}">{{ comparison.risk_level }} Risk · {{ comparison.risk_score }}/100</span>
+          <span class="cw-verdict-badge">{{ comparison.verdict }}</span>
+        </div>
+        <div class="cw-row-sub">
+          <strong>Base:</strong> {{ comparison.base_label }} ({{ comparison.base_format|upper }}) &nbsp;&rarr;&nbsp;
+          <strong>Target:</strong> {{ comparison.target_label }} ({{ comparison.target_format|upper }}) &nbsp;·&nbsp;
+          {{ comparison.created_at | fmt_time }}
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        {% if all_comparisons %}
+          <select class="form-select form-select-sm cw-input" style="max-width: 240px;" aria-label="Switch comparison"
+                  onchange="if(this.value) window.location.href=this.value;">
+            {% for c in all_comparisons %}
+              <option value="{{ url_for('comparison.view_comparison', comparison_id=c.id) }}" {% if c.id == comparison.id %}selected{% endif %}>
+                #{{ c.id }} — {{ c.title }}
+              </option>
+            {% endfor %}
+          </select>
+        {% endif %}
+        <form method="post" action="{{ url_for('reports.generate_report', comparison_id=comparison.id) }}" class="d-inline">
+          <input type="hidden" name="report_type" value="pdf">
+          <input type="hidden" name="mask_secrets" value="1">
+          <input type="hidden" name="download_now" value="1">
+          <button type="submit" class="btn btn-cw-charcoal btn-sm">Download PDF</button>
+        </form>
+        <form method="post" action="{{ url_for('reports.generate_report', comparison_id=comparison.id) }}" class="d-inline">
+          <input type="hidden" name="report_type" value="csv">
+          <input type="hidden" name="mask_secrets" value="1">
+          <input type="hidden" name="download_now" value="1">
+          <button type="submit" class="btn btn-cw-outline btn-sm">Export CSV</button>
+        </form>
+        <a href="{{ url_for('comparison.comparison_details', comparison_id=comparison.id) }}" class="btn btn-cw-outline btn-sm">JSON &amp; Section Tree</a>
+      </div>
+    </div>
+
+    <!-- Sub-Navigation Tabs -->
+    <div class="cw-subnav mt-3">
+      <a href="{{ url_for('comparison.view_comparison', comparison_id=comparison.id) }}" class="cw-subnav-link active">Side-by-Side Diff ({{ summary.total_differences }})</a>
+      <a href="{{ url_for('analysis.missing_settings', comparison_id=comparison.id) }}" class="cw-subnav-link">Missing Settings ({{ summary.missing_count }})</a>
+      <a href="{{ url_for('analysis.changed_settings', comparison_id=comparison.id) }}" class="cw-subnav-link">Changed &amp; Types ({{ summary.changed_count + summary.type_change_count }})</a>
+      <a href="{{ url_for('analysis.security_findings', comparison_id=comparison.id) }}" class="cw-subnav-link">Security Findings ({{ analysis.security_findings|length }})</a>
+      <a href="{{ url_for('analysis.recommendations', comparison_id=comparison.id) }}" class="cw-subnav-link">Recommendations ({{ analysis.recommendations|length }})</a>
+    </div>
+  </section>
+
+  <!-- Summary Strip -->
+  <section class="row g-2 mb-3">
+    <div class="col-6 col-md-2">
+      <div class="cw-mini-stat">
+        <span>Drift</span>
+        <strong>{{ summary.drift_score }}%</strong>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="cw-mini-stat cw-mini-danger">
+        <span>Missing</span>
+        <strong>{{ summary.missing_count }}</strong>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="cw-mini-stat cw-mini-warn">
+        <span>Changed</span>
+        <strong>{{ summary.changed_count }}</strong>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="cw-mini-stat cw-mini-olive">
+        <span>Extra Keys</span>
+        <strong>{{ summary.extra_count }}</strong>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="cw-mini-stat cw-mini-umber">
+        <span>Type Shifts</span>
+        <strong>{{ summary.type_change_count }}</strong>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="cw-mini-stat cw-mini-safe">
+        <span>Unchanged</span>
+        <strong>{{ summary.unchanged_count }}</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- Side-by-Side Diff Workbench -->
+  <section class="cw-panel">
+    <div class="cw-diff-toolbar">
+      <div class="cw-filter-chips" id="cwDiffFilters">
+        <button type="button" class="cw-chip-btn active" data-filter="diffs">All Differences ({{ summary.total_differences }})</button>
+        <button type="button" class="cw-chip-btn" data-filter="missing">Missing ({{ summary.missing_count }})</button>
+        <button type="button" class="cw-chip-btn" data-filter="changed">Changed ({{ summary.changed_count }})</button>
+        <button type="button" class="cw-chip-btn" data-filter="type_change">Type Change ({{ summary.type_change_count }})</button>
+        <button type="button" class="cw-chip-btn" data-filter="extra">Extra ({{ summary.extra_count }})</button>
+        <button type="button" class="cw-chip-btn" data-filter="all">Include Unchanged ({{ summary.total_unique_keys }})</button>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <input type="search" id="cwDiffSearch" class="form-control form-control-sm cw-input" placeholder="Search key or value...">
+        <label class="cw-mask-toggle">
+          <input type="checkbox" id="cwMaskSecrets" checked>
+          <span>Mask secrets</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="table-responsive mt-3">
+      <table class="table cw-diff-table align-middle mb-0" id="cwDiffTable">
+        <thead>
+          <tr>
+            <th style="width: 115px;">Status</th>
+            <th style="width: 24%;">Key Path</th>
+            <th style="width: 32%;">Base: {{ comparison.base_label }}</th>
+            <th style="width: 32%;">Target: {{ comparison.target_label }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in comparison.result.side_by_side_rows %}
+            <tr class="cw-diff-row cw-status-{{ row.status }}"
+                data-status="{{ row.status }}"
+                data-search="{{ (row.key_path ~ ' ' ~ row.base_masked ~ ' ' ~ row.target_masked)|lower }}"
+                {% if row.status == 'unchanged' %}style="display:none;"{% endif %}>
+              <td>
+                <span class="cw-diff-badge cw-badge-{{ row.status }}">{{ row.status|replace('_', ' ') }}</span>
+                {% if row.is_sensitive %}
+                  <span class="cw-lock-tag" title="Sensitive credential key">secret</span>
+                {% endif %}
+              </td>
+              <td>
+                <code class="cw-key-path">{{ row.key_path }}</code>
+                <div class="cw-type-sub">{{ row.base_type }} &rarr; {{ row.target_type }}</div>
+              </td>
+              <td class="cw-val-cell cw-val-base">
+                <code class="cw-val-code" data-masked="{{ row.base_masked }}" data-raw="{{ row.base_raw }}">{{ row.base_masked }}</code>
+              </td>
+              <td class="cw-val-cell cw-val-target">
+                <code class="cw-val-code" data-masked="{{ row.target_masked }}" data-raw="{{ row.target_raw }}">{{ row.target_masked }}</code>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div id="cwEmptyDiffState" class="text-center text-muted py-4" style="display:none;">
+        No configuration settings match the active filter or search term.
+      </div>
+    </div>
+  </section>
+{% else %}
+  <div class="cw-panel text-center py-5">
+    <h3 class="mb-2">No comparisons stored yet</h3>
+    <p class="text-muted mb-0">Choose two snapshots or upload files above to inspect differences.</p>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/comparison.js') }}"></script>
+{% endblock %}

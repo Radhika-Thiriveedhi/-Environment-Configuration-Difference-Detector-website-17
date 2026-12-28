@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Security Findings — ConfigWatch{% endblock %}
+{% block breadcrumb %}Diagnostics / Security Findings{% endblock %}
+{% block page_title %}Security &amp; Secret Exposure Analysis{% endblock %}
+
+{% block content %}
+<div class="cw-panel mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h3 class="cw-panel-title mb-1">{{ comparison.title if comparison else "No comparison selected" }}</h3>
+      {% if comparison %}
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span class="cw-sev-badge cw-sev-{{ comparison.risk_level|lower }}">{{ comparison.risk_level }} ({{ comparison.risk_score }}/100)</span>
+          <span class="cw-verdict-badge">{{ comparison.verdict }}</span>
+        </div>
+      {% endif %}
+    </div>
+    <form method="get" action="{{ url_for('analysis.security_findings') }}" class="d-flex flex-wrap align-items-center gap-2">
+      <select name="comparison_id" class="form-select form-select-sm cw-input" onchange="this.form.submit()">
+        {% for c in all_comparisons %}
+          <option value="{{ c.id }}" {% if comparison and c.id == comparison.id %}selected{% endif %}>#{{ c.id }} — {{ c.title }}</option>
+        {% endfor %}
+      </select>
+      <select name="severity" class="form-select form-select-sm cw-input" onchange="this.form.submit()">
+        <option value="all" {% if severity_filter == 'all' %}selected{% endif %}>All Severities</option>
+        <option value="critical" {% if severity_filter == 'critical' %}selected{% endif %}>Critical</option>
+        <option value="high" {% if severity_filter == 'high' %}selected{% endif %}>High</option>
+        <option value="medium" {% if severity_filter == 'medium' %}selected{% endif %}>Medium</option>
+        <option value="low" {% if severity_filter == 'low' %}selected{% endif %}>Low</option>
+      </select>
+    </form>
+  </div>
+</div>
+
+{% if comparison %}
+  {% set sec_findings = comparison.result.analysis.security_findings %}
+  {% set env_findings = comparison.result.analysis.environment_findings %}
+  {% set target_secrets = comparison.result.analysis.sensitive_inventory.target %}
+
+  <div class="cw-panel mb-4">
+    <div class="cw-panel-head">
+      <h3 class="cw-panel-title">Security Findings</h3>
+      <a href="{{ url_for('analysis.recommendations', comparison_id=comparison.id) }}" class="btn btn-cw-brand btn-sm">View Remediation Plan</a>
+    </div>
+    <div class="d-flex flex-column gap-3">
+      {% set ns = namespace(shown=0) %}
+      {% for f in sec_findings %}
+        {% if severity_filter == 'all' or f.severity|lower == severity_filter %}
+          {% set ns.shown = ns.shown + 1 %}
+          <div class="cw-finding-card cw-finding-{{ f.severity|lower }}">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-1">
+              <div class="d-flex align-items-center gap-2">
+                <span class="cw-sev-badge cw-sev-{{ f.severity|lower }}">{{ f.severity }}</span>
+                <span class="cw-mono-tag">{{ f.rule_id }}</span>
+                <strong>{{ f.title }}</strong>
+              </div>
+              <code>{{ f.key_path }}</code>
+            </div>
+            <p class="mb-1">{{ f.description }}</p>
+            <div class="cw-row-sub mb-2">
+              <strong>Base:</strong> <code>{{ f.base_value }}</code> &nbsp;|&nbsp;
+              <strong>Target:</strong> <code>{{ f.target_value }}</code>
+            </div>
+            <div class="cw-impact-banner"><strong>Impact:</strong> {{ f.impact }}</div>
+          </div>
+        {% endif %}
+      {% endfor %}
+      {% if ns.shown == 0 %}
+        <p class="text-muted mb-0">No security findings match the selected filter.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Environment Operational Findings -->
+  <div class="cw-panel mb-4">
+    <div class="cw-panel-head">
+      <h3 class="cw-panel-title">Environment Readiness &amp; Parity Checks ({{ env_findings|length }})</h3>
+    </div>
+    {% if env_findings %}
+      <div class="table-responsive">
+        <table class="table cw-table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Rule</th>
+              <th>Severity</th>
+              <th>Key Path</th>
+              <th>Observation</th>
+              <th>Impact</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for f in env_findings %}
+              <tr>
+                <td><span class="cw-mono-tag">{{ f.rule_id }}</span></td>
+                <td><span class="cw-sev-badge cw-sev-{{ f.severity|lower }}">{{ f.severity }}</span></td>
+                <td><code>{{ f.key_path }}</code></td>
+                <td>{{ f.description }}</td>
+                <td class="cw-impact-cell">{{ f.impact }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-muted mb-0">No operational readiness issues detected.</p>
+    {% endif %}
+  </div>
+
+  <!-- Sensitive Credential Inventory -->
+  <div class="cw-panel">
+    <div class="cw-panel-head">
+      <h3 class="cw-panel-title">Sensitive Key Inventory ({{ comparison.target_label }})</h3>
+      <span class="cw-chip cw-chip-muted">Secrets Masked</span>
+    </div>
+    {% if target_secrets %}
+      <div class="table-responsive">
+        <table class="table cw-table table-sm align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Key Path</th>
+              <th>Status</th>
+              <th>Preview</th>
+              <th>Severity</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in target_secrets %}
+              <tr>
+                <td><code>{{ s.key_path }}</code></td>
+                <td>
+                  {% if s.exposure_status == 'placeholder_safe' %}
+                    <span class="cw-chip cw-chip-safe">Env Var Placeholder</span>
+                  {% elif s.exposure_status == 'exposed_literal' %}
+                    <span class="cw-chip cw-chip-danger">Hardcoded Literal</span>
+                  {% else %}
+                    <span class="cw-chip cw-chip-muted">Empty</span>
+                  {% endif %}
+                </td>
+                <td><code>{{ s.masked_preview }}</code></td>
+                <td><span class="cw-sev-badge cw-sev-{{ s.severity|lower }}">{{ s.severity }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-muted mb-0">No sensitive keys identified in target configuration.</p>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

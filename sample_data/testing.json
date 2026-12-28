@@ -1,0 +1,48 @@
+{
+  "app": {
+    "name": "OrderFlow API",
+    "environment": "testing",
+    "debug": true,
+    "host": "0.0.0.0",
+    "port": 5000,
+    "workers": 2,
+    "log_level": "INFO",
+    "timezone": "UTC"
+  },
+  "database": {
+    "engine": "postgresql",
+    "host": "test-pg.internal.local",
+    "port": 5432,
+    "name": "orderflow_test",
+    "user": "ci_runner",
+    "password": "${TEST_DB_PASSWORD}",
+    "pool_size": 10,
+    "pool_timeout": 20,
+    "ssl_mode": "prefer"
+  },
+  "cache": {
+    "backend": "redis",
+    "host": "test-redis.internal.local",
+    "port": 6379,
+    "ttl_seconds": 120
+  },
+  "security": {
+    "secret_key": "${TEST_APP_SECRET}",
+    "jwt_secret": "${TEST_JWT_SECRET}",
+    "cors_origins": ["https://qa.orderflow.internal"],
+    "csrf_enabled": true,
+    "ssl_verify": true,
+    "rate_limit_per_minute": 300
+  },
+  "integrations": {
+    "payment_webhook_url": "https://qa-hooks.orderflow.internal/webhooks/payments",
+    "payment_api_key": "test_gateway_qa_88889999",
+    "smtp_host": "mailhog.internal.local",
+    "smtp_port": 1025
+  },
+  "features": {
+    "enable_swagger_docs": true,
+    "enable_beta_checkout": true,
+    "audit_logging": true
+  }
+}

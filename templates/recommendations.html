@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Recommendations — ConfigWatch{% endblock %}
+{% block breadcrumb %}Diagnostics / Recommendations{% endblock %}
+{% block page_title %}Remediation Playbook &amp; Recommendations{% endblock %}
+
+{% block content %}
+<div class="cw-panel mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h3 class="cw-panel-title mb-1">{{ comparison.title if comparison else "No comparison selected" }}</h3>
+      {% if comparison %}
+        <div class="cw-row-sub">Prioritized actions to secure and align {{ comparison.target_label }}</div>
+      {% endif %}
+    </div>
+    <form method="get" action="{{ url_for('analysis.recommendations') }}" class="d-flex align-items-center gap-2">
+      <select name="comparison_id" class="form-select form-select-sm cw-input" onchange="this.form.submit()">
+        {% for c in all_comparisons %}
+          <option value="{{ c.id }}" {% if comparison and c.id == comparison.id %}selected{% endif %}>#{{ c.id }} — {{ c.title }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+</div>
+
+{% if comparison %}
+  {% set recs = comparison.result.analysis.recommendations %}
+  {% if recs %}
+    <div class="d-flex flex-column gap-3">
+      {% for rec in recs %}
+        <div class="cw-panel cw-rec-card">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <span class="cw-mono-tag">#{{ rec.priority }}</span>
+              <span class="cw-sev-badge cw-sev-{{ rec.severity|lower }}">{{ rec.severity }}</span>
+              <span class="cw-chip cw-chip-muted">{{ rec.category }}</span>
+              <h4 class="cw-rec-title mb-0">{{ rec.title }}</h4>
+            </div>
+            <code>{{ rec.key_path }}</code>
+          </div>
+
+          <p class="mb-2">{{ rec.summary }}</p>
+          {% if rec.impact %}
+            <div class="cw-impact-banner mb-3"><strong>Why this matters:</strong> {{ rec.impact }}</div>
+          {% endif %}
+
+          <div class="row g-3 align-items-start">
+            <div class="col-lg-7">
+              <div class="cw-label mb-1">Recommended Steps</div>
+              <ul class="cw-step-list mb-0">
+                {% for step in rec.steps %}
+                  <li>{{ step }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+            <div class="col-lg-5">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="cw-label mb-0">Suggested Configuration</span>
+                <button type="button" class="btn btn-cw-outline btn-sm cw-copy-btn" data-copy="{{ rec.snippet }}">Copy</button>
+              </div>
+              <pre class="cw-code-block cw-code-sm mb-0">{{ rec.snippet }}</pre>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="cw-panel text-center py-5">
+      <h3 class="mb-1">No remediation items required</h3>
+      <p class="text-muted mb-0">All analyzed settings meet ConfigWatch checks.</p>
+    </div>
+  {% endif %}
+{% endif %}
+{% endblock %}

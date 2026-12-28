@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ error_title or "Page Not Found" }} — ConfigWatch{% endblock %}
+{% block breadcrumb %}ConfigWatch / Notice{% endblock %}
+{% block page_title %}{{ error_title or "404 — Page Not Found" }}{% endblock %}
+
+{% block content %}
+<div class="cw-panel text-center py-5">
+  <div class="cw-kicker mb-2">ROUTE OR RESOURCE UNAVAILABLE</div>
+  <h2 class="mb-2">{{ error_title or "We could not find that configuration page." }}</h2>
+  <p class="text-muted mb-4">{{ error_message or "The requested comparison, report, or route does not exist or may have been removed." }}</p>
+  <div class="d-flex justify-content-center gap-2">
+    <a href="{{ url_for('main.index') }}" class="btn btn-cw-brand">Back to Overview</a>
+    <a href="{{ url_for('history.history') }}" class="btn btn-cw-outline">Comparison History</a>
+  </div>
+</div>
+{% endblock %}

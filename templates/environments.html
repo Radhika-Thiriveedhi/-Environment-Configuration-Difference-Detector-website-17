@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Environments — ConfigWatch{% endblock %}
+{% block breadcrumb %}Configuration / Environments{% endblock %}
+{% block page_title %}Environment Registry &amp; Snapshots{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <form method="post" action="{{ url_for('environments.quick_compare_envs') }}" class="cw-inline-compare-bar">
+    <span class="cw-bar-label">Compare Active Snapshots:</span>
+    <select name="base_env_id" class="form-select form-select-sm cw-input" required>
+      {% for env in environments %}
+        <option value="{{ env.id }}" {% if env.tier == 'development' %}selected{% endif %}>{{ env.name }}</option>
+      {% endfor %}
+    </select>
+    <span class="cw-arrow">&rarr;</span>
+    <select name="target_env_id" class="form-select form-select-sm cw-input" required>
+      {% for env in environments %}
+        <option value="{{ env.id }}" {% if env.tier == 'production' %}selected{% endif %}>{{ env.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-cw-brand btn-sm">Compare</button>
+  </form>
+
+  <a href="{{ url_for('environments.add_environment') }}" class="btn btn-cw-charcoal btn-sm">+ Add Environment</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="row g-3">
+      {% for env in environments %}
+        <div class="col-md-6">
+          <div class="cw-panel h-100 {% if selected_env and selected_env.id == env.id %}cw-panel-selected{% endif %}">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <h3 class="cw-panel-title mb-1">{{ env.name }}</h3>
+                <div class="d-flex flex-wrap gap-1">
+                  <span class="cw-tier-pill cw-tier-{{ env.tier }}">{{ env.tier }}</span>
+                  {% if env.is_protected %}
+                    <span class="cw-chip cw-chip-protected">Protected</span>
+                  {% endif %}
+                </div>
+              </div>
+              <span class="cw-mono-tag">{{ env.config_count }} files</span>
+            </div>
+
+            <p class="cw-row-sub mb-2">{{ env.description or "No description provided." }}</p>
+            <div class="cw-meta-grid mb-3">
+              <div><span>Owner:</span> {{ env.owner_team }}</div>
+              <div><span>Region:</span> {{ env.region }}</div>
+              <div>
+                <span>Active:</span>
+                {% if env.active_filename %}
+                  <code>{{ env.active_filename }}</code> ({{ env.active_format|upper }})
+                {% else %}
+                  <em>None</em>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{{ url_for('environments.list_environments', inspect=env.id) }}" class="btn btn-cw-outline btn-sm">Snapshots</a>
+              <a href="{{ url_for('upload.upload_config') }}?env_id={{ env.id }}" class="btn btn-cw-outline btn-sm">Upload</a>
+              <a href="{{ url_for('environments.edit_environment', env_id=env.id) }}" class="btn btn-cw-outline btn-sm">Edit</a>
+              {% if env.tier not in ['development', 'testing', 'staging', 'production'] %}
+                <form method="post" action="{{ url_for('environments.delete_environment', env_id=env.id) }}" class="d-inline" onsubmit="return confirm('Delete environment {{ env.name }}?');">
+                  <button type="submit" class="btn btn-cw-danger-outline btn-sm">Delete</button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Snapshot Inspector -->
+  <div class="col-lg-5">
+    <div class="cw-panel h-100">
+      {% if selected_env %}
+        <div class="cw-panel-head">
+          <div>
+            <h3 class="cw-panel-title">{{ selected_env.name }} Snapshots</h3>
+            <div class="cw-row-sub">Stored versions and active baseline</div>
+          </div>
+          <a href="{{ url_for('upload.upload_config') }}?env_id={{ selected_env.id }}" class="btn btn-cw-brand btn-sm">+ Upload</a>
+        </div>
+
+        {% if selected_env.configs %}
+          <div class="d-flex flex-column gap-2">
+            {% for cfg in selected_env.configs %}
+              <div class="cw-snapshot-card {% if cfg.is_active %}cw-snapshot-active{% endif %}">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                  <div>
+                    <div class="fw-semibold">
+                      <code>{{ cfg.original_filename }}</code>
+                      {% if cfg.is_active %}
+                        <span class="cw-chip cw-chip-safe ms-1">Active</span>
+                      {% endif %}
+                    </div>
+                    <div class="cw-row-sub">
+                      {{ cfg.file_format|upper }} · {{ cfg.version_label }} · {{ cfg.key_count }} keys · {{ cfg.file_size | fmt_bytes }}
+                    </div>
+                    <div class="cw-row-sub">SHA-256: <code>{{ cfg.checksum[:12] }}</code> · {{ cfg.uploaded_at | fmt_time }}</div>
+                  </div>
+                  {% if not cfg.is_active %}
+                    <form method="post" action="{{ url_for('environments.activate_config', config_id=cfg.id) }}">
+                      <input type="hidden" name="environment_id" value="{{ selected_env.id }}">
+                      <button type="submit" class="btn btn-cw-outline btn-sm">Set Active</button>
+                    </form>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted">No configuration files uploaded to {{ selected_env.name }} yet.</p>
+          <a href="{{ url_for('upload.upload_config') }}?env_id={{ selected_env.id }}" class="btn btn-cw-brand btn-sm">Upload First Config</a>
+        {% endif %}
+      {% else %}
+        <p class="text-muted mb-0">Select an environment to inspect its snapshots.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

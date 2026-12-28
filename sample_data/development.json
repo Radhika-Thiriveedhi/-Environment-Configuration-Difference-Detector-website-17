@@ -1,0 +1,48 @@
+{
+  "app": {
+    "name": "OrderFlow API",
+    "environment": "development",
+    "debug": true,
+    "host": "127.0.0.1",
+    "port": 5000,
+    "workers": 1,
+    "log_level": "DEBUG",
+    "timezone": "UTC"
+  },
+  "database": {
+    "engine": "postgresql",
+    "host": "localhost",
+    "port": 5432,
+    "name": "orderflow_dev",
+    "user": "dev_user",
+    "password": "dev-local-password-123",
+    "pool_size": 5,
+    "pool_timeout": 15,
+    "ssl_mode": "disable"
+  },
+  "cache": {
+    "backend": "redis",
+    "host": "127.0.0.1",
+    "port": 6379,
+    "ttl_seconds": 60
+  },
+  "security": {
+    "secret_key": "dev-secret-do-not-use-in-prod",
+    "jwt_secret": "dev-jwt-key-9910",
+    "cors_origins": ["*"],
+    "csrf_enabled": false,
+    "ssl_verify": false,
+    "rate_limit_per_minute": 1000
+  },
+  "integrations": {
+    "payment_webhook_url": "http://localhost:8090/webhooks/payments",
+    "payment_api_key": "test_gateway_demo_000011112222",
+    "smtp_host": "localhost",
+    "smtp_port": 1025
+  },
+  "features": {
+    "enable_swagger_docs": true,
+    "enable_beta_checkout": true,
+    "audit_logging": false
+  }
+}

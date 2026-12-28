@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Comparison History — ConfigWatch{% endblock %}
+{% block breadcrumb %}Audit &amp; History / Comparisons{% endblock %}
+{% block page_title %}Comparison History{% endblock %}
+
+{% block content %}
+<div class="cw-panel mb-4">
+  <form method="get" action="{{ url_for('history.history') }}" class="row g-2 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label cw-label">Search Comparisons</label>
+      <input type="search" name="q" value="{{ search }}" class="form-control cw-input" placeholder="Title, environment, filename, verdict...">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label cw-label">Risk Level</label>
+      <select name="risk_level" class="form-select cw-input">
+        <option value="all" {% if risk_level == 'all' %}selected{% endif %}>All Levels</option>
+        <option value="Critical" {% if risk_level == 'Critical' %}selected{% endif %}>Critical</option>
+        <option value="High" {% if risk_level == 'High' %}selected{% endif %}>High</option>
+        <option value="Medium" {% if risk_level == 'Medium' %}selected{% endif %}>Medium</option>
+        <option value="Low" {% if risk_level == 'Low' %}selected{% endif %}>Low</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label cw-label">Environment</label>
+      <select name="env_id" class="form-select cw-input">
+        <option value="">All Envs</option>
+        {% for env in environments %}
+          <option value="{{ env.id }}" {% if selected_env_id == env.id %}selected{% endif %}>{{ env.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-cw-charcoal w-100">Filter</button>
+      <a href="{{ url_for('history.history') }}" class="btn btn-cw-outline">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="cw-panel">
+  {% if comparisons %}
+    <div class="table-responsive">
+      <table class="table cw-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>ID &amp; Title</th>
+            <th>Formats</th>
+            <th>Drift</th>
+            <th>Missing / Chg / Extra</th>
+            <th>Security</th>
+            <th>Risk</th>
+            <th>Verdict</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for comp in comparisons %}
+            <tr>
+              <td>
+                <a href="{{ url_for('comparison.view_comparison', comparison_id=comp.id) }}" class="cw-row-title">
+                  #{{ comp.id }} · {{ comp.title }}
+                </a>
+                <div class="cw-row-sub">{{ comp.created_at | fmt_time }}</div>
+              </td>
+              <td><span class="cw-mono-tag">{{ comp.base_format|upper }} &rarr; {{ comp.target_format|upper }}</span></td>
+              <td><strong>{{ comp.drift_score }}%</strong></td>
+              <td>
+                <span class="cw-count-pill cw-pill-danger">{{ comp.missing_count }}</span>
+                <span class="cw-count-pill cw-pill-warn">{{ comp.changed_count }}</span>
+                <span class="cw-count-pill cw-pill-olive">{{ comp.extra_count }}</span>
+              </td>
+              <td>{{ comp.security_findings_count }}</td>
+              <td><span class="cw-sev-badge cw-sev-{{ comp.risk_level|lower }}">{{ comp.risk_level }} ({{ comp.risk_score }})</span></td>
+              <td>{{ comp.verdict }}</td>
+              <td class="text-end text-nowrap">
+                <a href="{{ url_for('comparison.view_comparison', comparison_id=comp.id) }}" class="btn btn-cw-outline btn-sm">Open</a>
+                <form method="post" action="{{ url_for('history.rerun_comparison', comparison_id=comp.id) }}" class="d-inline">
+                  <button type="submit" class="btn btn-cw-outline btn-sm">Re-run</button>
+                </form>
+                <form method="post" action="{{ url_for('history.delete_comparison', comparison_id=comp.id) }}" class="d-inline" onsubmit="return confirm('Delete comparison #{{ comp.id }}?');">
+                  <button type="submit" class="btn btn-cw-danger-outline btn-sm">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="text-center py-4 text-muted">
+      No comparisons matched your filters.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

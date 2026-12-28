@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Deep Comparison Details — ConfigWatch{% endblock %}
+{% block breadcrumb %}Comparison / #{{ comparison.id }} / Details{% endblock %}
+{% block page_title %}Deep Structure &amp; Section Breakdown{% endblock %}
+
+{% block content %}
+<div class="cw-panel mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+      <h2 class="cw-comp-title mb-1">{{ comparison.title }}</h2>
+      <div class="cw-row-sub">DeepDiff Engine: <code>{{ comparison.result.nested_diff.engine }}</code></div>
+    </div>
+    <a href="{{ url_for('comparison.view_comparison', comparison_id=comparison.id) }}" class="btn btn-cw-outline btn-sm">&larr; Back to Side-by-Side Diff</a>
+  </div>
+
+  <div class="cw-subnav mt-3">
+    <a href="{{ url_for('comparison.view_comparison', comparison_id=comparison.id) }}" class="cw-subnav-link">Side-by-Side Diff</a>
+    <a href="{{ url_for('comparison.comparison_details', comparison_id=comparison.id) }}" class="cw-subnav-link active">Section &amp; JSON Tree</a>
+    <a href="{{ url_for('analysis.missing_settings', comparison_id=comparison.id) }}" class="cw-subnav-link">Missing Settings</a>
+    <a href="{{ url_for('analysis.changed_settings', comparison_id=comparison.id) }}" class="cw-subnav-link">Changed &amp; Types</a>
+    <a href="{{ url_for('analysis.security_findings', comparison_id=comparison.id) }}" class="cw-subnav-link">Security Findings</a>
+  </div>
+</div>
+
+<!-- Section Breakdown -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="cw-panel h-100">
+      <div class="cw-panel-head">
+        <h3 class="cw-panel-title">Drift by Configuration Section</h3>
+      </div>
+      {% if comparison.result.section_breakdown %}
+        <div class="table-responsive">
+          <table class="table cw-table table-sm align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Section</th>
+                <th>Missing</th>
+                <th>Changed</th>
+                <th>Extra</th>
+                <th>Type Shift</th>
+                <th>Total Drift</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for section, counts in comparison.result.section_breakdown.items() %}
+                <tr>
+                  <td><code>{{ section }}</code></td>
+                  <td>{{ counts.missing }}</td>
+                  <td>{{ counts.changed }}</td>
+                  <td>{{ counts.extra }}</td>
+                  <td>{{ counts.type_change }}</td>
+                  <td><strong>{{ counts.total }}</strong></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-muted mb-0">Zero section drift detected.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="cw-panel h-100">
+      <div class="cw-panel-head">
+        <h3 class="cw-panel-title">DeepDiff Structural Categories</h3>
+      </div>
+      {% set nd = comparison.result.nested_diff %}
+      <ul class="cw-kv-list mb-0">
+        <li><span>Dictionary items removed</span><strong>{{ nd.dictionary_item_removed|length }}</strong></li>
+        <li><span>Dictionary items added</span><strong>{{ nd.dictionary_item_added|length }}</strong></li>
+        <li><span>Values changed</span><strong>{{ nd.values_changed|length }}</strong></li>
+        <li><span>Type changes</span><strong>{{ nd.type_changes|length }}</strong></li>
+        <li><span>List items added</span><strong>{{ nd.iterable_item_added|length }}</strong></li>
+        <li><span>List items removed</span><strong>{{ nd.iterable_item_removed|length }}</strong></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Side-by-Side Masked JSON Trees -->
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="cw-panel">
+      <div class="cw-panel-head">
+        <h3 class="cw-panel-title">Normalized Base ({{ comparison.base_label }})</h3>
+        <span class="cw-chip cw-chip-muted">Secrets Masked</span>
+      </div>
+      <pre class="cw-code-block mb-0">{{ masked_base_json }}</pre>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="cw-panel">
+      <div class="cw-panel-head">
+        <h3 class="cw-panel-title">Normalized Target ({{ comparison.target_label }})</h3>
+        <span class="cw-chip cw-chip-muted">Secrets Masked</span>
+      </div>
+      <pre class="cw-code-block mb-0">{{ masked_target_json }}</pre>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+/* Data Tables & Diff Grid Styles */
+
+.cw-table thead th {
+  background-color: var(--cw-surface-warm);
+  color: var(--cw-ink-secondary);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  border-bottom: 1.5px solid var(--cw-border-strong);
+  padding: 0.65rem 0.75rem;
+}
+
+.cw-table tbody td {
+  border-bottom: 1px solid var(--cw-border);
+  padding: 0.65rem 0.75rem;
+  font-size: 0.88rem;
+}
+
+.cw-table tbody tr:hover {
+  background-color: #FCFBF7;
+}
+
+.cw-diff-table thead th {
+  background-color: #23211E;
+  color: #FAF8F3;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.62rem 0.75rem;
+  border: none;
+}
+
+.cw-diff-table tbody td {
+  border-bottom: 1px solid var(--cw-border);
+  padding: 0.58rem 0.75rem;
+  vertical-align: top;
+}
+
+.cw-count-pill {
+  display: inline-block;
+  min-width: 24px;
+  text-align: center;
+  padding: 0.12rem 0.4rem;
+  border-radius: 5px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.cw-pill-danger { background: var(--cw-danger-soft); color: var(--cw-danger); }
+.cw-pill-warn { background: var(--cw-warn-soft); color: var(--cw-warn); }
+.cw-pill-olive { background: var(--cw-olive-soft); color: var(--cw-olive); }
+.cw-tag-warn { background: var(--cw-warn-soft); color: var(--cw-warn); }
+
+.cw-impact-cell {
+  font-size: 0.83rem;
+  color: var(--cw-ink-secondary);
+  max-width: 360px;
+}
+
+.cw-verdict-cell {
+  font-weight: 600;
+  font-size: 0.84rem;
+}

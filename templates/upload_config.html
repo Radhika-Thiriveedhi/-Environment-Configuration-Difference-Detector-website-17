@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% block title %}Upload Configuration — ConfigWatch{% endblock %}
+{% block breadcrumb %}Configuration / Upload{% endblock %}
+{% block page_title %}Upload Configuration Files{% endblock %}
+
+{% block content %}
+{% set preselected_env = request.args.get('env_id', type=int) %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="cw-panel">
+      <ul class="nav cw-tabs mb-3" id="cwUploadTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="cw-tab-btn active" data-bs-toggle="tab" data-bs-target="#tabSingleUpload" type="button" role="tab">
+            Upload to Environment
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="cw-tab-btn" data-bs-toggle="tab" data-bs-target="#tabPairUpload" type="button" role="tab">
+            Upload &amp; Compare Pair
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="cw-tab-btn" data-bs-toggle="tab" data-bs-target="#tabPasteConfig" type="button" role="tab">
+            Paste Raw Config
+          </button>
+        </li>
+      </ul>
+
+      <div class="tab-content">
+        <!-- Tab 1: Upload single file to environment -->
+        <div class="tab-pane fade show active" id="tabSingleUpload" role="tabpanel">
+          <form method="post" enctype="multipart/form-data">
+            <input type="hidden" name="mode" value="single">
+            <div class="row g-3 mb-3">
+              <div class="col-md-7">
+                <label for="singleEnv" class="form-label cw-label">Target Environment *</label>
+                <select id="singleEnv" name="environment_id" class="form-select cw-input" required>
+                  {% for env in environments %}
+                    <option value="{{ env.id }}" {% if preselected_env == env.id %}selected{% endif %}>
+                      {{ env.name }} ({{ env.tier }})
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-5">
+                <label for="singleVersion" class="form-label cw-label">Version Label</label>
+                <input type="text" id="singleVersion" name="version_label" class="form-control cw-input" value="v1.0" placeholder="e.g. v2.5-rc1">
+              </div>
+            </div>
+
+            <div class="cw-dropzone mb-3" data-dropzone>
+              <input type="file" name="config_file" id="singleConfigFile" class="cw-file-input"
+                     accept=".json,.yaml,.yml,.ini,.cfg,.toml" required>
+              <div class="cw-dropzone-label">
+                <strong>Drop configuration file here</strong> or click to browse
+                <div class="cw-row-sub mt-1">Supported: <code>.json</code>, <code>.yaml</code>, <code>.yml</code>, <code>.ini</code>, <code>.cfg</code>, <code>.toml</code> (max 5 MB)</div>
+                <div class="cw-file-preview mt-2" data-file-preview>No file selected</div>
+              </div>
+            </div>
+
+            <div class="form-check mb-3">
+              <input class="form-check-input" type="checkbox" id="setActiveFlag" name="set_active" value="1" checked>
+              <label class="form-check-label" for="setActiveFlag">
+                Set this upload as the active snapshot for the selected environment
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn-cw-brand">Parse &amp; Save Configuration</button>
+          </form>
+        </div>
+
+        <!-- Tab 2: Upload two files & compare directly -->
+        <div class="tab-pane fade" id="tabPairUpload" role="tabpanel">
+          <form method="post" enctype="multipart/form-data">
+            <input type="hidden" name="mode" value="compare_pair">
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label cw-label">Base Environment Slot</label>
+                <select name="base_env_id" class="form-select cw-input">
+                  {% for env in environments %}
+                    <option value="{{ env.id }}" {% if env.tier == 'development' %}selected{% endif %}>{{ env.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label cw-label">Target Environment Slot</label>
+                <select name="target_env_id" class="form-select cw-input">
+                  {% for env in environments %}
+                    <option value="{{ env.id }}" {% if env.tier == 'production' %}selected{% endif %}>{{ env.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label cw-label">Base Configuration File *</label>
+                <div class="cw-dropzone cw-dropzone-compact" data-dropzone>
+                  <input type="file" name="base_file" class="cw-file-input" accept=".json,.yaml,.yml,.ini,.cfg,.toml" required>
+                  <div class="cw-dropzone-label">
+                    <strong>Select Base File</strong>
+                    <div class="cw-file-preview mt-1" data-file-preview>No file chosen</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label cw-label">Target Configuration File *</label>
+                <div class="cw-dropzone cw-dropzone-compact" data-dropzone>
+                  <input type="file" name="target_file" class="cw-file-input" accept=".json,.yaml,.yml,.ini,.cfg,.toml" required>
+                  <div class="cw-dropzone-label">
+                    <strong>Select Target File</strong>
+                    <div class="cw-file-preview mt-1" data-file-preview>No file chosen</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-check mb-3">
+              <input class="form-check-input" type="checkbox" id="uploadNormKeys" name="normalize_keys" value="1">
+              <label class="form-check-label" for="uploadNormKeys">
+                Normalize camelCase / hyphenated key names to snake_case before diffing
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn-cw-brand">Upload &amp; Run Comparison</button>
+          </form>
+        </div>
+
+        <!-- Tab 3: Paste raw text -->
+        <div class="tab-pane fade" id="tabPasteConfig" role="tabpanel">
+          <form method="post">
+            <input type="hidden" name="mode" value="paste">
+            <div class="row g-3 mb-3">
+              <div class="col-md-4">
+                <label class="form-label cw-label">Environment *</label>
+                <select name="environment_id" class="form-select cw-input" required>
+                  {% for env in environments %}
+                    <option value="{{ env.id }}">{{ env.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label cw-label">Format *</label>
+                <select name="file_format" class="form-select cw-input" required>
+                  <option value="json">JSON (.json)</option>
+                  <option value="yaml" selected>YAML (.yaml)</option>
+                  <option value="ini">INI (.ini)</option>
+                  <option value="toml">TOML (.toml)</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label cw-label">Snapshot Name</label>
+                <input type="text" name="label" class="form-control cw-input" value="service-config">
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label cw-label">Raw Configuration Content *</label>
+              <textarea name="raw_text" rows="8" class="form-control cw-input cw-code-textarea" required
+                        placeholder="app:&#10;  debug: false&#10;  port: 8080"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-cw-brand">Parse &amp; Save Snippet</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Uploaded Snapshots -->
+  <div class="col-lg-5">
+    <div class="cw-panel h-100">
+      <div class="cw-panel-head">
+        <h3 class="cw-panel-title">Recent Snapshots</h3>
+        <a href="{{ url_for('comparison.compare') }}" class="cw-inline-link">Compare &rarr;</a>
+      </div>
+      {% if recent_configs %}
+        <div class="table-responsive">
+          <table class="table cw-table table-sm align-middle mb-0">
+            <thead>
+              <tr>
+                <th>File</th>
+                <th>Env</th>
+                <th>Format</th>
+                <th>Keys</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for cfg in recent_configs %}
+                <tr>
+                  <td>
+                    <code>{{ cfg.original_filename }}</code>
+                    {% if cfg.is_active %}<span class="cw-chip cw-chip-safe ms-1">Active</span>{% endif %}
+                    <div class="cw-row-sub">{{ cfg.uploaded_at | fmt_time }}</div>
+                  </td>
+                  <td>{{ cfg.environment_name }}</td>
+                  <td><span class="cw-mono-tag">{{ cfg.file_format|upper }}</span></td>
+                  <td>{{ cfg.key_count }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-muted mb-0">No snapshots uploaded yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}

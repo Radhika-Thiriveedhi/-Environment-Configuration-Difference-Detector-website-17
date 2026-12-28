@@ -1,0 +1,48 @@
+app:
+  name: OrderFlow API
+  environment: production
+  debug: true
+  host: 0.0.0.0
+  port: "8080"
+  workers: 8
+  log_level: INFO
+  timezone: UTC
+
+database:
+  engine: postgresql
+  host: prod-primary.db.orderflow.internal
+  port: 5432
+  name: orderflow_prod
+  user: orderflow_prod
+  password: ${PROD_DB_PASSWORD}
+  pool_size: 40
+  ssl_mode: disable
+
+cache:
+  backend: redis
+  host: prod-cache.orderflow.internal
+  port: 6379
+  ttl_seconds: 900
+
+security:
+  secret_key: dev-secret-do-not-use-in-prod
+  jwt_secret: ${PROD_JWT_SECRET}
+  cors_origins:
+    - "*"
+  csrf_enabled: true
+  ssl_verify: false
+  rate_limit_per_minute: 120
+
+integrations:
+  payment_webhook_url: http://hooks.orderflow.example.com/webhooks/payments
+  payment_api_key: live_gateway_hardcoded_99887766
+  smtp_host: smtp.sendgrid.net
+  smtp_port: 587
+
+features:
+  enable_swagger_docs: false
+  audit_logging: true
+
+monitoring:
+  prometheus_enabled: true
+  sentry_dsn: ${PROD_SENTRY_DSN}
