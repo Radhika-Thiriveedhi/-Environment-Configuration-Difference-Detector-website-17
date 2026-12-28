@@ -37,3 +37,11 @@ def test_drift_analytics_api_endpoints(app_factory):
 
 def test_drift_analytics_missing_404(app_factory):
     assert app_factory("dr404", seed_data=False).test_client().get("/api/comparisons/9999/drift-analytics").status_code == 404
+
+
+def test_empty_workspace_drift_summary():
+    assert summarize_workspace_drift([]) == {"evaluated_runs": 0, "average_weighted_index": 0.0, "high_exposure_runs": 0}
+
+
+def test_moderate_exposure_band():
+    assert classify_drift_exposure_band(25.0, 0)["band"] == "Moderate Drift"
