@@ -24,3 +24,16 @@ def test_rank_drifting_sections_order():
         }
     )
     assert ranked[0]["section"] == "security" and ranked[0]["pressure"] > ranked[1]["pressure"]
+
+
+def test_drift_analytics_api_endpoints(app_factory):
+    client = app_factory("driftapi", seed_data=True).test_client()
+    ws = client.get("/api/analytics/drift").get_json()
+    assert ws["ok"] is True and ws["analytics"]["evaluated_runs"] >= 1
+    cid = client.get("/api/comparisons").get_json()["comparisons"][0]["id"]
+    single = client.get(f"/api/comparisons/{cid}/drift-analytics").get_json()
+    assert single["ok"] is True and single["analytics"]["comparison_id"] == cid
+
+
+def test_drift_analytics_missing_404(app_factory):
+    assert app_factory("dr404", seed_data=False).test_client().get("/api/comparisons/9999/drift-analytics").status_code == 404
