@@ -74,3 +74,15 @@ def test_referrer_policy_header_set(app_factory):
 def test_safe_resolve_strips_dirs(tmp_path):
     resolved = safe_resolve_path(tmp_path, "sub/folder/prod.yaml")
     assert resolved.parent == tmp_path.resolve() and resolved.name == "prod.yaml"
+
+
+def test_csv_export_neutralizes_formulas(app_factory, tmp_path):
+    from services.comparison_service import ComparisonService
+    from services.report_service import ReportService
+
+    app = app_factory("csvinj", seed_data=False)
+    with app.app_context():
+        comp = ComparisonService._execute_and_persist({"app": {"formula": "=CMD|'/C calc'!A0"}}, {"app": {"formula": "+SUM(1,2)"}}, "A", "B", "json", "json", "CSV Check")
+        rep = ReportService.generate_csv(comp["id"], reports_dir=tmp_path, mask_secrets=False)
+        csv_text = open(rep["file_path"], encoding="utf-8").read()
+        assert "'=CMD" in csv_text and "'+SUM" in csv_text
