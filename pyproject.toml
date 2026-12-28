@@ -1,0 +1,8 @@
+[project]
+name = "configwatch"
+version = "1.0.0"
+description = "Local-first multi-format environment configuration drift and security analyzer"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
