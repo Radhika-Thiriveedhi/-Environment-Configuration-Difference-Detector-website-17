@@ -31,3 +31,12 @@ def compute_weighted_drift_index(summary: dict[str, Any]) -> dict[str, Any]:
     weighted_index = round(min(100.0, (weighted_points / (total_unique * 3.0)) * 100.0), 1)
     band = "Critical" if weighted_index >= 50.0 else ("Elevated" if weighted_index >= 20.0 else "Controlled")
     return {"weighted_index": weighted_index, "drift_band": band, "total_unique_keys": total_unique}
+
+
+def classify_drift_exposure_band(weighted_index: float, security_count: int) -> dict[str, str]:
+    """Classify combined drift index and security findings count into exposure badge."""
+    if security_count > 0 or float(weighted_index) >= 50.0:
+        return {"band": "High Exposure", "tone": "terracotta"}
+    if float(weighted_index) >= 20.0:
+        return {"band": "Moderate Drift", "tone": "amber"}
+    return {"band": "Aligned", "tone": "sage"}
