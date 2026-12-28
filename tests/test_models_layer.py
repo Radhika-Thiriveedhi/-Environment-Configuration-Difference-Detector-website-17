@@ -22,3 +22,10 @@ def test_set_active_and_stats(app_factory):
         assert ConfigurationModel.set_active(1) is True
         stats = ComparisonModel.get_dashboard_stats()
         assert stats["total_comparisons"] >= 1
+
+
+def test_seeded_standard_tiers_present(app_factory):
+    app = app_factory("tiers", seed_data=True)
+    with app.app_context():
+        tiers = {e["tier"] for e in EnvironmentModel.list_all()}
+        assert {"development", "testing", "staging", "production"}.issubset(tiers)
