@@ -86,3 +86,29 @@ def api_list_comparisons():
         for r in rows
     ]
     return jsonify({"ok": True, "count": len(compact), "comparisons": compact})
+
+
+@api_bp.route("/comparisons/<int:comparison_id>/findings")
+def api_comparison_findings(comparison_id: int):
+    """Return security, environment, and diff counts for a single comparison run."""
+    comp, err = _load_comparison_or_404(comparison_id)
+    if err is not None:
+        return err
+    result = comp["result"]
+    severity = request.args.get("severity", "all").strip().lower()
+    sec = result["analysis"].get("security_findings", [])
+    env_f = result["analysis"].get("environment_findings", [])
+    if severity and severity != "all":
+        sec = [f for f in sec if str(f.get("severity", "")).lower() == severity]
+        env_f = [f for f in env_f if str(f.get("severity", "")).lower() == severity]
+    return jsonify(
+        {
+            "ok": True,
+            "comparison_id": comp["id"],
+            "title": comp["title"],
+            "risk": result["analysis"]["risk"],
+            "summary": result["summary"],
+            "security_findings": sec,
+            "environment_findings": env_f,
+        }
+    )
