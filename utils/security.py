@@ -31,3 +31,27 @@ def sanitize_csv_cell(value: Any) -> Any:
     if value.startswith(FORMULA_PREFIXES):
         return f"'{value}"
     return value
+
+from urllib.parse import urlparse
+
+
+def is_safe_redirect_url(target: str) -> bool:
+    """Validate that a redirect destination stays strictly on local origin."""
+    cleaned = (target or "").strip()
+    if not cleaned or cleaned.startswith("//") or "\\" in cleaned:
+        return False
+    parsed = urlparse(cleaned)
+    return not parsed.scheme and not parsed.netloc and cleaned.startswith("/")
+
+
+def audit_runtime_config(config_obj) -> dict[str, Any]:
+    """Summarize Flask runtime security settings without exposing secret values."""
+    secret = str(config_obj.get("SECRET_KEY", ""))
+    weak = len(secret) < 20 or "local-dev" in secret or "test-key" in secret
+    return {
+        "httponly_cookie": bool(config_obj.get("SESSION_COOKIE_HTTPONLY", False)),
+        "samesite": str(config_obj.get("SESSION_COOKIE_SAMESITE", "")),
+        "testing": bool(config_obj.get("TESTING", False)),
+        "max_content_mb": round(int(config_obj.get("MAX_CONTENT_LENGTH", 0)) / (1024 * 1024), 2),
+        "weak_secret_warning": weak,
+    }
