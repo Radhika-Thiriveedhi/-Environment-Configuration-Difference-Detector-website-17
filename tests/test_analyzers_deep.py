@@ -59,3 +59,13 @@ def test_analysis_masks_sensitive_diff_rows():
     AnalysisService.analyze(comp, "Dev", "Prod", target_tier="production")
     row = comp["side_by_side_rows"][0]
     assert row["is_sensitive"] is True and row["base_masked"] != "dev-123456789"
+
+
+def test_recommendations_ordered_priorities():
+    recs = RecommendationEngine.generate(
+        [{"rule_id": "SEC-001", "severity": "critical", "key_path": "a", "title": "T1", "description": "D1"},
+         {"rule_id": "ENV-001", "severity": "high", "key_path": "b", "title": "T2", "description": "D2"}],
+        [],
+        "Production",
+    )
+    assert [r["priority"] for r in recs] == list(range(1, len(recs) + 1))
