@@ -104,3 +104,11 @@ def summarize_workspace_drift(comparisons: list[dict[str, Any]]) -> dict[str, An
     avg_idx = round(sum(i["weighted_drift"]["weighted_index"] for i in items) / len(items), 1)
     high_cnt = sum(1 for i in items if i["exposure"]["band"] == "High Exposure")
     return {"evaluated_runs": len(items), "average_weighted_index": avg_idx, "high_exposure_runs": high_cnt}
+
+
+def format_hotspot_headline(hotspots: list[dict[str, Any]]) -> str:
+    """Render concise top section hotspot summary line."""
+    if not hotspots:
+        return "Zero drifting configuration sections."
+    top = ", ".join(f"{h['section']} ({h['total']} diffs)" for h in hotspots[:3])
+    return f"Top drifting sections: {top}"
