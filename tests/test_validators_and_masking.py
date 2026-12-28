@@ -18,3 +18,12 @@ def test_secret_masking_rules():
     assert is_sensitive_key("app.port") is False
     assert is_placeholder_value("${DB_PASS}") is True
     assert "•" in mask_secret_value("super-secret-token-value")
+
+
+def test_mask_config_dict_non_mutating():
+    from utils.masking import mask_config_dict
+
+    src = {"database": {"password": "real-secret-value", "host": "db.internal"}}
+    masked = mask_config_dict(src)
+    assert masked["database"]["password"] != "real-secret-value"
+    assert src["database"]["password"] == "real-secret-value"
