@@ -51,3 +51,9 @@ def test_api_findings_unknown_severity_empty(app_factory):
     cid = client.get("/api/comparisons").get_json()["comparisons"][0]["id"]
     res = client.get(f"/api/comparisons/{cid}/findings?severity=nonexistent").get_json()
     assert res["security_findings"] == [] and res["environment_findings"] == []
+
+
+def test_api_env_summary_keys(app_factory):
+    res = app_factory("envsum", seed_data=True).test_client().get("/api/environments/1/summary").get_json()
+    assert res["environment"]["tier"] == "development"
+    assert res["configs"][0]["key_count"] > 0
