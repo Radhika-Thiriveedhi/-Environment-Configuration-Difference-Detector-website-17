@@ -13,3 +13,12 @@ def test_impact_classifier_and_recommendations():
         target_label="Production",
     )
     assert len(recs) >= 1 and recs[0]["priority"] == 1
+
+
+def test_environment_analyzer_rules():
+    from analyzer.environment_analyzer import EnvironmentAnalyzer
+    from comparator.config_comparator import ConfigComparator
+
+    comp = ConfigComparator.compare({"database": {"timeout": 10}, "app": {"log_level": "INFO"}}, {"database": {}, "app": {"log_level": "DEBUG"}})
+    findings = EnvironmentAnalyzer.analyze(comp, "Staging", "Production", target_tier="production")
+    assert isinstance(findings, list)
