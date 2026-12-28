@@ -50,3 +50,9 @@ def test_nested_config_comparator_direct():
 
     res = NestedConfigComparator.compare({"auth": {"ttl": 60}}, {"auth": {"ttl": 120}})
     assert res["engine"] == "deepdiff"
+
+
+def test_section_breakdown_zero_on_match():
+    from comparator.nested_config_comparator import NestedConfigComparator
+
+    assert NestedConfigComparator.build_section_breakdown([], [], [], []) == {}
