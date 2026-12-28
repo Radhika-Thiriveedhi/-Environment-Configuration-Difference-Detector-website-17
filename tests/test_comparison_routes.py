@@ -42,3 +42,9 @@ def test_quick_compare_same_env_rejected(app_factory):
 def test_compare_page_renders_presets(app_factory):
     html = app_factory("cmppage", seed_data=True).test_client().get("/compare").get_data(as_text=True)
     assert "Side-by-Side" in html or "Compare" in html
+
+
+def test_compare_same_saved_config_rejected(app_factory):
+    client = app_factory("cmpsamecfg", seed_data=True).test_client()
+    resp = client.post("/compare", data={"action": "saved", "base_config_id": "1", "target_config_id": "1"}, follow_redirects=True)
+    assert resp.status_code == 200 and b"two distinct configurations" in resp.data
