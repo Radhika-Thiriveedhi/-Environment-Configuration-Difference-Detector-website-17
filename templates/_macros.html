@@ -1,0 +1,36 @@
+{% macro audit_header_card(comparison, subtitle, action_url, all_comparisons, show_severity=false, severity_filter='all', show_badges=false) %}
+<div class="cw-panel mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h3 class="cw-panel-title mb-1">{{ comparison.title if comparison else "No comparison selected" }}</h3>
+      {% if comparison %}
+        {% if show_badges %}
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="cw-sev-badge cw-sev-{{ comparison.risk_level|lower }}">{{ comparison.risk_level }} ({{ comparison.risk_score }}/100)</span>
+            <span class="cw-verdict-badge">{{ comparison.verdict }}</span>
+          </div>
+        {% else %}
+          <div class="cw-row-sub">{{ subtitle }}</div>
+        {% endif %}
+      {% endif %}
+    </div>
+    <form method="get" action="{{ action_url }}" class="d-flex flex-wrap align-items-center gap-2">
+      <label class="cw-label mb-0 text-nowrap">Audit Run:</label>
+      <select name="comparison_id" class="form-select form-select-sm cw-input" onchange="this.form.submit()">
+        {% for c in all_comparisons %}
+          <option value="{{ c.id }}" {% if comparison and c.id == comparison.id %}selected{% endif %}>#{{ c.id }} — {{ c.title }}</option>
+        {% endfor %}
+      </select>
+      {% if show_severity %}
+        <select name="severity" class="form-select form-select-sm cw-input" onchange="this.form.submit()">
+          <option value="all" {% if severity_filter == 'all' %}selected{% endif %}>All Severities</option>
+          <option value="critical" {% if severity_filter == 'critical' %}selected{% endif %}>Critical</option>
+          <option value="high" {% if severity_filter == 'high' %}selected{% endif %}>High</option>
+          <option value="medium" {% if severity_filter == 'medium' %}selected{% endif %}>Medium</option>
+          <option value="low" {% if severity_filter == 'low' %}selected{% endif %}>Low</option>
+        </select>
+      {% endif %}
+    </form>
+  </div>
+</div>
+{% endmacro %}
