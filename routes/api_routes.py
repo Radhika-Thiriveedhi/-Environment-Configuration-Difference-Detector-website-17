@@ -128,3 +128,24 @@ def api_diagnostics():
             "latest_drift": drift,
         }
     )
+
+
+@api_bp.route("/analytics/drift")
+def api_workspace_drift_analytics():
+    """Return weighted drift index and exposure summary across saved comparisons."""
+    from analyzer.drift_analytics import summarize_workspace_drift
+
+    rows = [ComparisonModel.get_by_id(int(r["id"])) for r in ComparisonModel.list_all(limit=25)]
+    loaded = [r for r in rows if r is not None]
+    return jsonify({"ok": True, "analytics": summarize_workspace_drift(loaded)})
+
+
+@api_bp.route("/comparisons/<int:comparison_id>/drift-analytics")
+def api_single_comparison_drift(comparison_id: int):
+    """Return weighted drift analytics and top hotspots for a comparison."""
+    from analyzer.drift_analytics import summarize_comparison_drift_analytics
+
+    comp, err = _load_comparison_or_404(comparison_id)
+    if err is not None:
+        return err
+    return jsonify({"ok": True, "analytics": summarize_comparison_drift_analytics(comp)})
