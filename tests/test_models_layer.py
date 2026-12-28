@@ -37,3 +37,11 @@ def test_comparison_model_filters(app_factory):
         assert len(ComparisonModel.list_all(search="nonexistent_match_xyz")) == 0
         sec_findings = ComparisonModel.list_findings(category="security")
         assert isinstance(sec_findings, list)
+
+
+def test_comparison_latest_matches_list(app_factory):
+    app = app_factory("cmplat", seed_data=True)
+    with app.app_context():
+        all_rows = ComparisonModel.list_all()
+        latest = ComparisonModel.get_latest()
+        assert latest is not None and latest["id"] == all_rows[0]["id"]
