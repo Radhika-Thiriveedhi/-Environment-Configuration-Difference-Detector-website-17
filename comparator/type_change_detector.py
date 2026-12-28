@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from comparator.config_normalizer import canonical_type_name
+from comparator._detector_utils import iter_shared_key_pairs
 
 
 class TypeChangeDetector:
@@ -16,13 +16,8 @@ class TypeChangeDetector:
         target_flat: dict[str, Any],
     ) -> list[dict[str, Any]]:
         """Return type mismatch findings for keys present in both environments."""
-        shared_keys = sorted(set(base_flat.keys()) & set(target_flat.keys()))
         findings: list[dict[str, Any]] = []
-        for key_path in shared_keys:
-            base_val = base_flat[key_path]
-            target_val = target_flat[key_path]
-            base_type = canonical_type_name(base_val)
-            target_type = canonical_type_name(target_val)
+        for key_path, base_val, target_val, base_type, target_type in iter_shared_key_pairs(base_flat, target_flat):
             if base_type != target_type:
                 findings.append(
                     {
