@@ -44,3 +44,10 @@ def test_api_comparisons_search(app_factory):
     client = app_factory("apicmpq", seed_data=True).test_client()
     empty = client.get("/api/comparisons?q=nomatch_cw_999").get_json()
     assert empty["ok"] is True and empty["count"] == 0
+
+
+def test_api_findings_unknown_severity_empty(app_factory):
+    client = app_factory("apisvf", seed_data=True).test_client()
+    cid = client.get("/api/comparisons").get_json()["comparisons"][0]["id"]
+    res = client.get(f"/api/comparisons/{cid}/findings?severity=nonexistent").get_json()
+    assert res["security_findings"] == [] and res["environment_findings"] == []
