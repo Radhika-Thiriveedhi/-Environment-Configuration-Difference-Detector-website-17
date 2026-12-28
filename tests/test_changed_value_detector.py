@@ -32,3 +32,9 @@ def test_changed_detector_type_flag():
 
     assert ChangedValueDetector.detect({"p": 80}, {"p": "80"}, include_type_changes=False) == []
     assert len(ChangedValueDetector.detect({"p": 80}, {"p": "80"}, include_type_changes=True)) == 1
+
+
+def test_changed_detector_identical_values():
+    from comparator.changed_value_detector import ChangedValueDetector
+
+    assert ChangedValueDetector.detect({"k": "same"}, {"k": "same"}) == []
