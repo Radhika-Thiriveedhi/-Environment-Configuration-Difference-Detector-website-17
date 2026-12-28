@@ -7,3 +7,7 @@ python scripts/check_quality.py
 python scripts/verify_platform.py
 pytest -v
 ```
+
+## Fixture Isolation
+
+`tests/conftest.py` provides `app_factory(tmp_path)` so every test runs on an isolated temporary SQLite database and export directory.
