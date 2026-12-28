@@ -43,3 +43,10 @@ def test_canonical_type_bool_vs_int():
     assert canonical_type_name(True) == "bool"
     assert canonical_type_name(1) == "int"
     assert canonical_type_name(None) == "null"
+
+
+def test_nested_config_comparator_direct():
+    from comparator.nested_config_comparator import NestedConfigComparator
+
+    res = NestedConfigComparator.compare({"auth": {"ttl": 60}}, {"auth": {"ttl": 120}})
+    assert res["engine"] == "deepdiff"
