@@ -70,3 +70,10 @@ def rank_drifting_sections(section_breakdown: dict[str, Any]) -> list[dict[str, 
             }
         )
     return sorted(rows, key=lambda r: (-r["pressure"], -r["total"], r["section"]))
+
+
+def count_critical_drift_items(comparison_result: dict[str, Any]) -> int:
+    """Count security and environment findings tagged critical or high."""
+    analysis = comparison_result.get("analysis", {})
+    all_f = [*analysis.get("security_findings", []), *analysis.get("environment_findings", [])]
+    return sum(1 for f in all_f if str(f.get("severity", "")).lower() in {"critical", "high"})
