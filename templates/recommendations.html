@@ -3,24 +3,9 @@
 {% block breadcrumb %}Diagnostics / Recommendations{% endblock %}
 {% block page_title %}Remediation Playbook &amp; Recommendations{% endblock %}
 
+{% from "_macros.html" import audit_header_card %}
 {% block content %}
-<div class="cw-panel mb-4">
-  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-    <div>
-      <h3 class="cw-panel-title mb-1">{{ comparison.title if comparison else "No comparison selected" }}</h3>
-      {% if comparison %}
-        <div class="cw-row-sub">Prioritized actions to secure and align {{ comparison.target_label }}</div>
-      {% endif %}
-    </div>
-    <form method="get" action="{{ url_for('analysis.recommendations') }}" class="d-flex align-items-center gap-2">
-      <select name="comparison_id" class="form-select form-select-sm cw-input" onchange="this.form.submit()">
-        {% for c in all_comparisons %}
-          <option value="{{ c.id }}" {% if comparison and c.id == comparison.id %}selected{% endif %}>#{{ c.id }} — {{ c.title }}</option>
-        {% endfor %}
-      </select>
-    </form>
-  </div>
-</div>
+{{ audit_header_card(comparison, ("Prioritized actions to secure and align " ~ comparison.target_label) if comparison else "", url_for('analysis.recommendations'), all_comparisons) }}
 
 {% if comparison %}
   {% set recs = comparison.result.analysis.recommendations %}
