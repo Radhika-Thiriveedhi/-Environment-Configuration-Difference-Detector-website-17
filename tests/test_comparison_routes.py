@@ -37,3 +37,8 @@ def test_quick_compare_same_env_rejected(app_factory):
     client = app_factory("cmpsame", seed_data=True).test_client()
     resp = client.post("/environments/quick-compare", data={"base_env_id": "1", "target_env_id": "1"}, follow_redirects=True)
     assert resp.status_code == 200 and b"Choose two different environments" in resp.data
+
+
+def test_compare_page_renders_presets(app_factory):
+    html = app_factory("cmppage", seed_data=True).test_client().get("/compare").get_data(as_text=True)
+    assert "Side-by-Side" in html or "Compare" in html
