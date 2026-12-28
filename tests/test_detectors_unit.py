@@ -27,3 +27,11 @@ def test_nested_section_breakdown_totals():
     res = ConfigComparator.compare({"db": {"host": "a"}, "api": {"rate": 10}}, {"db": {"host": "b"}})
     assert res["section_breakdown"]["db"]["changed"] == 1
     assert res["section_breakdown"]["api"]["missing"] == 1
+
+
+def test_normalizer_key_transforms():
+    from comparator.config_normalizer import ConfigNormalizer
+
+    out = ConfigNormalizer.normalize({"AppConfig": {"maxRetries": 3, "api-url": " https://cw.local "}}, normalize_keys=True, trim_strings=True)
+    assert out["app_config"]["max_retries"] == 3
+    assert out["app_config"]["api_url"] == "https://cw.local"
