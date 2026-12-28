@@ -48,3 +48,10 @@ def test_history_risk_filter(app_factory):
 def test_history_delete_missing_safe(app_factory):
     resp = app_factory("hdelm", seed_data=False).test_client().post("/history/9999/delete", follow_redirects=True)
     assert resp.status_code == 200 and b"not found" in resp.data
+
+
+def test_history_rerun_preset_comparison(app_factory):
+    client = app_factory("histpre", seed_data=True).test_client()
+    client.post("/compare", data={"action": "preset", "preset": "ini_dev_vs_prod"})
+    cid = client.get("/api/comparisons").get_json()["comparisons"][0]["id"]
+    assert client.post(f"/history/{cid}/rerun", follow_redirects=True).status_code == 200
