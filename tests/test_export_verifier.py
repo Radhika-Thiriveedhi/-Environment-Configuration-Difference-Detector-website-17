@@ -17,3 +17,13 @@ def test_generated_reports_pass_export_verifier(app_factory, tmp_path):
 def test_missing_export_file_returns_invalid(tmp_path):
     res = verify_export_file(tmp_path / "missing.pdf")
     assert res["exists"] is False and res["valid"] is False
+
+
+def test_report_model_list_and_unmasked_json(app_factory, tmp_path):
+    from models.report_model import ReportModel
+
+    app = app_factory("repmod", seed_data=True)
+    with app.app_context():
+        rep = ReportService.generate_json(1, reports_dir=tmp_path, mask_secrets=False)
+        assert rep["masked_secrets"] == 0
+        assert len(ReportModel.list_all()) >= 1
