@@ -39,3 +39,10 @@ def test_invalid_ini_missing_section_raises():
 def test_unsupported_extension_raises():
     with pytest.raises(ConfigParseError):
         ParserFactory.get_parser("settings.xml")
+
+
+def test_ini_boolean_and_int_coercion():
+    from config_parser.ini_parser import IniParser
+
+    parsed = IniParser.parse_content("[server]\nport = 9000\nssl = true\n")
+    assert parsed["server"]["port"] == 9000 and parsed["server"]["ssl"] is True
