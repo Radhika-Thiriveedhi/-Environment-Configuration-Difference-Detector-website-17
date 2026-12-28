@@ -77,3 +77,20 @@ def count_critical_drift_items(comparison_result: dict[str, Any]) -> int:
     analysis = comparison_result.get("analysis", {})
     all_f = [*analysis.get("security_findings", []), *analysis.get("environment_findings", [])]
     return sum(1 for f in all_f if str(f.get("severity", "")).lower() in {"critical", "high"})
+
+
+def summarize_comparison_drift_analytics(comparison: dict[str, Any]) -> dict[str, Any]:
+    """Assemble weighted drift index, hotspots, and exposure band for a comparison record."""
+    result = comparison.get("result", {})
+    summary = result.get("summary", {})
+    weighted = compute_weighted_drift_index(summary)
+    hotspots = rank_drifting_sections(result.get("section_breakdown", {}))
+    sec_cnt = len(result.get("analysis", {}).get("security_findings", []))
+    return {
+        "comparison_id": comparison.get("id"),
+        "title": comparison.get("title", ""),
+        "weighted_drift": weighted,
+        "exposure": classify_drift_exposure_band(weighted["weighted_index"], sec_cnt),
+        "hotspots": hotspots[:5],
+        "high_or_critical_findings": count_critical_drift_items(result),
+    }
