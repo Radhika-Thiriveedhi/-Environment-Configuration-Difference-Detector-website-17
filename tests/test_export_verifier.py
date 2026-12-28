@@ -37,3 +37,12 @@ def test_json_export_differences_nonempty(app_factory, tmp_path):
         rep = ReportService.generate_json(1, reports_dir=tmp_path, mask_secrets=True)
         data = json.loads(open(rep["file_path"], encoding="utf-8").read())
         assert data["comparison_id"] == 1 and isinstance(data["differences"], list)
+
+
+def test_report_service_missing_comparison_raises(app_factory, tmp_path):
+    import pytest
+
+    app = app_factory("rep999", seed_data=False)
+    with app.app_context():
+        with pytest.raises(ValueError):
+            ReportService.generate_pdf(999, reports_dir=tmp_path)
