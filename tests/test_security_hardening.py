@@ -32,3 +32,22 @@ def test_runtime_config_audit_flags_default_secret(app_factory):
     assert rep["httponly_cookie"] is True
     assert rep["samesite"] == "Lax"
     assert rep["weak_secret_warning"] is True
+
+
+def test_security_response_headers_present(app_factory):
+    client = app_factory("hdr", seed_data=False).test_client()
+    resp = client.get("/")
+    assert resp.status_code == 200
+    assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+    assert resp.headers.get("X-Frame-Options") == "SAMEORIGIN"
+    assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
+
+
+def test_csv_formula_and_hash_helpers(tmp_path):
+    for dangerous in ("=CMD()", "+1+1", "-2+3", "@SUM"):
+        assert sanitize_csv_cell(dangerous).startswith("'")
+    assert sanitize_csv_cell("app.port") == "app.port"
+    assert sanitize_csv_cell(42) == 42
+    assert len(compute_sha256(b"configwatch")) == 64
+    safe = safe_resolve_path(tmp_path, "../../evil/dev.json")
+    assert safe.parent == tmp_path.resolve() and safe.name == "dev.json"
