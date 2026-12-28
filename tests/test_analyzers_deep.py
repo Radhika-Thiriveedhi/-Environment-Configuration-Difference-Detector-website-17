@@ -32,3 +32,10 @@ def test_risk_scorer_all_tiers():
     assert RiskScorer.score([{"severity": "high"}], [], 0, 0, 0.0)["risk_level"] == "High"
     capped = RiskScorer.score([{"severity": "critical"}] * 10, [], 5, 5, 50.0)
     assert capped["risk_score"] == 100.0 and capped["risk_level"] == "Critical"
+
+
+def test_risk_scorer_unknown_severity_fallback():
+    from analyzer.risk_scorer import RiskScorer
+
+    res = RiskScorer.score([{"severity": "unknown"}], [], 0, 0, 0.0)
+    assert res["severity_counts"]["low"] == 1
