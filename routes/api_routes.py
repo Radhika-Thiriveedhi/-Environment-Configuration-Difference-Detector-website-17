@@ -112,3 +112,19 @@ def api_comparison_findings(comparison_id: int):
             "environment_findings": env_f,
         }
     )
+
+
+@api_bp.route("/diagnostics")
+def api_diagnostics():
+    """Return engine configuration capabilities and latest comparison drift diagnostics."""
+    from analyzer.diagnostics import summarize_drift_totals, summarize_engine_capabilities
+
+    latest = ComparisonModel.get_latest()
+    drift = summarize_drift_totals(latest["result"]) if latest else {"total_differences": 0, "drift_score": 0.0, "affected_sections": [], "affected_section_count": 0}
+    return jsonify(
+        {
+            "ok": True,
+            "capabilities": summarize_engine_capabilities(current_app.config),
+            "latest_drift": drift,
+        }
+    )
