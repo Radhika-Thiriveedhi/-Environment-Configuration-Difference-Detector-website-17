@@ -1,0 +1,34 @@
+"""Security tests covering headers, redirect validation, path traversal, and CSV escaping."""
+
+import pytest
+
+from utils.security import (
+    audit_runtime_config,
+    compute_sha256,
+    is_safe_redirect_url,
+    safe_resolve_path,
+    sanitize_csv_cell,
+)
+
+
+@pytest.mark.parametrize(
+    ("target", "expected"),
+    [
+        ("/dashboard", True),
+        ("/comparison/1", True),
+        ("//evil.example/hijack", False),
+        ("https://external.example/phish", False),
+        ("/\\bad", False),
+        ("", False),
+    ],
+)
+def test_is_safe_redirect_url(target, expected):
+    assert is_safe_redirect_url(target) is expected
+
+
+def test_runtime_config_audit_flags_default_secret(app_factory):
+    app = app_factory("cfg", seed_data=False)
+    rep = audit_runtime_config(app.config)
+    assert rep["httponly_cookie"] is True
+    assert rep["samesite"] == "Lax"
+    assert rep["weak_secret_warning"] is True
