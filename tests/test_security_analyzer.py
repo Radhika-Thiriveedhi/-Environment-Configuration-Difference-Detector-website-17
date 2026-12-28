@@ -44,3 +44,19 @@ def test_security_analyzer_flags_prod_risks_and_secret_reuse():
     assert score["risk_level"] == "Critical"
     assert score["verdict"] == "Block Deployment"
     assert score["risk_score"] >= 70.0
+
+
+def test_security_flags_prod_debug():
+    findings = SecurityAnalyzer.analyze({"app.debug": True}, {"app.debug": True}, "Dev", "Production", "production")
+    assert any(f["key_path"] == "app.debug" for f in findings)
+
+
+def test_aligned_secure_config_has_zero_criticals():
+    findings = SecurityAnalyzer.analyze(
+        {"app.debug": False, "security.ssl_verify": True},
+        {"app.debug": False, "security.ssl_verify": True},
+        "Staging",
+        "Production",
+        "production",
+    )
+    assert all(f["severity"] != "critical" for f in findings)
