@@ -4,3 +4,8 @@
 - `GET /api/diagnostics` — Supported extensions, tiers, and latest drift breakdown.
 - `GET /api/environments` — Registered deployment environments (filterable via `?tier=`).
 - `GET /api/environments/<id>/summary` — Single environment metadata and snapshots.
+
+## Comparison Endpoints
+
+- `GET /api/comparisons` — Paginated run list (`?risk_level=`, `?q=`).
+- `GET /api/comparisons/<id>/findings` — Security and environment findings (`?severity=`).
