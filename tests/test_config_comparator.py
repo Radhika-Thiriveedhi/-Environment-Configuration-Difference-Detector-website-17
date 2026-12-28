@@ -41,3 +41,9 @@ def test_cross_format_sample_comparison():
     assert result["target_format"] == "yaml"
     assert result["summary"]["total_differences"] > 0
     assert "security" in result["section_breakdown"]
+
+
+def test_identical_configs_zero_drift():
+    cfg = {"app": {"name": "CW", "port": 8080}}
+    res = ConfigComparator.compare(cfg, cfg)
+    assert res["summary"]["total_differences"] == 0 and res["summary"]["drift_score"] == 0.0
