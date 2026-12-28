@@ -51,3 +51,8 @@ def test_csv_formula_and_hash_helpers(tmp_path):
     assert len(compute_sha256(b"configwatch")) == 64
     safe = safe_resolve_path(tmp_path, "../../evil/dev.json")
     assert safe.parent == tmp_path.resolve() and safe.name == "dev.json"
+
+
+def test_branded_404_error_page(app_factory):
+    resp = app_factory("e404", seed_data=False).test_client().get("/nonexistent-route-cw")
+    assert resp.status_code == 404 and b"Page Not Found" in resp.data
