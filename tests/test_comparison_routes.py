@@ -31,3 +31,9 @@ def test_comparison_service_missing_ids(app_factory):
     with app.app_context():
         with pytest.raises(ValueError):
             ComparisonService.compare_saved_configs(99, 100)
+
+
+def test_quick_compare_same_env_rejected(app_factory):
+    client = app_factory("cmpsame", seed_data=True).test_client()
+    resp = client.post("/environments/quick-compare", data={"base_env_id": "1", "target_env_id": "1"}, follow_redirects=True)
+    assert resp.status_code == 200 and b"Choose two different environments" in resp.data
