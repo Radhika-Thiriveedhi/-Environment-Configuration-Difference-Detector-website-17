@@ -54,3 +54,8 @@ def test_compare_invalid_preset_handled(app_factory):
     client = app_factory("cmpbadp", seed_data=True).test_client()
     resp = client.post("/compare", data={"action": "preset", "preset": "unknown_preset"}, follow_redirects=True)
     assert resp.status_code == 200 and b"Unknown sample preset" in resp.data
+
+
+def test_index_renders_sample_presets(app_factory):
+    html = app_factory("idxpr", seed_data=True).test_client().get("/").get_data(as_text=True)
+    assert "ConfigWatch" in html and "Development" in html
