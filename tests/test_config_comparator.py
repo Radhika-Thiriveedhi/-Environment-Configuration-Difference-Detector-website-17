@@ -47,3 +47,8 @@ def test_identical_configs_zero_drift():
     cfg = {"app": {"name": "CW", "port": 8080}}
     res = ConfigComparator.compare(cfg, cfg)
     assert res["summary"]["total_differences"] == 0 and res["summary"]["drift_score"] == 0.0
+
+
+def test_empty_configs_compare_safely():
+    res = ConfigComparator.compare({}, {})
+    assert res["summary"]["total_unique_keys"] == 0 and res["summary"]["drift_score"] == 0.0
