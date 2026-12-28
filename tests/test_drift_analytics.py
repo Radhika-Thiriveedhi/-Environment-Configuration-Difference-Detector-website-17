@@ -45,3 +45,10 @@ def test_empty_workspace_drift_summary():
 
 def test_moderate_exposure_band():
     assert classify_drift_exposure_band(25.0, 0)["band"] == "Moderate Drift"
+
+
+def test_format_hotspot_headline():
+    from analyzer.drift_analytics import format_hotspot_headline
+
+    assert "Zero drifting" in format_hotspot_headline([])
+    assert "security (3 diffs)" in format_hotspot_headline([{"section": "security", "total": 3}])
