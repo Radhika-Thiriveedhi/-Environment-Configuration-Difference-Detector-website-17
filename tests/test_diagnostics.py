@@ -33,3 +33,8 @@ def test_diagnostics_api_sections_nonempty(app_factory):
     data = app_factory("diagsec", seed_data=True).test_client().get("/api/diagnostics").get_json()
     assert isinstance(data["latest_drift"]["affected_sections"], list)
     assert data["latest_drift"]["total_differences"] > 0
+
+
+def test_diagnostics_api_unseeded_zero(app_factory):
+    data = app_factory("diagun", seed_data=False).test_client().get("/api/diagnostics").get_json()
+    assert data["latest_drift"]["total_differences"] == 0
