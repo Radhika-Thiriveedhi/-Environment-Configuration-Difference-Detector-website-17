@@ -19,3 +19,8 @@ def test_unsupported_report_type_rejected(app_factory):
 def test_missing_report_download_redirects(app_factory):
     resp = app_factory("repmis", seed_data=True).test_client().get("/reports/download/9999", follow_redirects=True)
     assert resp.status_code == 200 and b"Report not found" in resp.data
+
+
+def test_reports_generate_missing_id_warns(app_factory):
+    resp = app_factory("repmisid", seed_data=False).test_client().post("/reports/generate", data={"report_type": "pdf"}, follow_redirects=True)
+    assert resp.status_code == 200 and b"Select a comparison run" in resp.data
