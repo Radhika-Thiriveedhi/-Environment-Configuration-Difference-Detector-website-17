@@ -40,3 +40,13 @@ def api_health():
             "security": audit_runtime_config(current_app.config),
         }
     )
+
+
+@api_bp.route("/environments")
+def api_list_environments():
+    """Return all registered deployment environments and active snapshot counts."""
+    envs = EnvironmentModel.list_all()
+    tier = request.args.get("tier", "").strip().lower()
+    if tier:
+        envs = [e for e in envs if str(e.get("tier", "")).lower() == tier]
+    return jsonify({"ok": True, "count": len(envs), "environments": envs})
