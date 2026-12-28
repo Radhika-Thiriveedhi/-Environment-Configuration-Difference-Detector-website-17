@@ -205,3 +205,7 @@
   display: inline-block;
   margin-right: 0.45rem;
 }
+
+.cw-chart-slot {
+  min-height: 180px;
+}
