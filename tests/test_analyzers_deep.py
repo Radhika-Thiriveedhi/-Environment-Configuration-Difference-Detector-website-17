@@ -39,3 +39,13 @@ def test_risk_scorer_unknown_severity_fallback():
 
     res = RiskScorer.score([{"severity": "unknown"}], [], 0, 0, 0.0)
     assert res["severity_counts"]["low"] == 1
+
+
+def test_sensitive_detector_tokens_and_placeholders():
+    from analyzer.sensitive_value_detector import SensitiveValueDetector
+
+    sample = "tok_" + "demo_secret_987654321"
+    inv = SensitiveValueDetector.scan({"api.token": sample, "database.password": "${DB_PASS}"}, "Staging")
+    by_key = {x["key_path"]: x for x in inv}
+    assert by_key["api.token"]["exposure_status"] == "exposed_literal"
+    assert by_key["database.password"]["exposure_status"] == "placeholder_safe"
