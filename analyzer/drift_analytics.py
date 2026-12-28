@@ -40,3 +40,40 @@ def classify_drift_exposure_band(weighted_index: float, security_count: int) -> 
     if float(weighted_index) >= 20.0:
         return {"band": "Moderate Drift", "tone": "amber"}
     return {"band": "Aligned", "tone": "sage"}
+
+
+def rank_drifting_sections(section_breakdown: dict[str, Any]) -> list[dict[str, Any]]:
+    """Order configuration sections by descending difference totals cleanly."""
+    rows: list[dict[str, Any]] = []
+    for section, counts in (section_breakdown or {}).items():
+        missing = int(counts.get("missing", 0))
+        changed = int(counts.get("changed", 0))
+        extra = int(counts.get("extra", 0))
+        type_chg = int(counts.get("type_change", 0))
+        total = int(counts.get("total", missing + changed + extra + type_chg))
+        pressure = round(
+            missing * CATEGORY_WEIGHTS["missing"]
+            + type_chg * CATEGORY_WEIGHTS["type_change"]
+            + changed * CATEGORY_WEIGHTS["changed"]
+            + extra * CATEGORY_WEIGHTS["extra"],
+            1,
+        )
+        rows.append(
+            {
+                "section": section,
+                "total": total,
+                "missing": missing,
+                "changed": changed,
+                "extra": extra,
+                "type_change": type_chg,
+                "pressure": pressure,
+            }
+        )
+    return sorted(rows, key=lambda r: (-r["pressure"], -r["total"], r["section"]))
+
+
+def count_critical_drift_items(comparison_result: dict[str, Any]) -> int:
+    """Count security and environment findings tagged critical or high."""
+    analysis = comparison_result.get("analysis", {})
+    all_f = [*analysis.get("security_findings", []), *analysis.get("environment_findings", [])]
+    return sum(1 for f in all_f if str(f.get("severity", "")).lower() in {"critical", "high"})
