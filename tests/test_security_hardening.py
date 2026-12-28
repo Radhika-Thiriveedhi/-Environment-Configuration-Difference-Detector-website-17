@@ -32,3 +32,12 @@ def test_runtime_config_audit_flags_default_secret(app_factory):
     assert rep["httponly_cookie"] is True
     assert rep["samesite"] == "Lax"
     assert rep["weak_secret_warning"] is True
+
+
+def test_security_response_headers_present(app_factory):
+    client = app_factory("hdr", seed_data=False).test_client()
+    resp = client.get("/")
+    assert resp.status_code == 200
+    assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+    assert resp.headers.get("X-Frame-Options") == "SAMEORIGIN"
+    assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
