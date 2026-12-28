@@ -32,3 +32,15 @@ def test_mask_config_dict_non_mutating():
 def test_production_tier_is_protected():
     ok, _errs, cleaned = validate_environment_form({"name": "US Prod", "tier": "production", "is_protected": "0"})
     assert ok is True and cleaned["is_protected"] == 1
+
+
+def test_short_secret_redaction():
+    assert mask_secret_value("abc") == "••••"
+    assert mask_secret_value("") == "(empty)"
+
+
+def test_validate_file_upload_none_fails():
+    from utils.validators import validate_file_upload
+
+    ok, err = validate_file_upload(None, {"json", "yaml"})
+    assert ok is False and "select a configuration file" in (err or "")
