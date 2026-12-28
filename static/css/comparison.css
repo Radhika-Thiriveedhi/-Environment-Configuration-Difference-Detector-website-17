@@ -212,3 +212,8 @@
 .cw-kv-list li:last-child {
   border-bottom: none;
 }
+
+.cw-diff-code-wrap {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
