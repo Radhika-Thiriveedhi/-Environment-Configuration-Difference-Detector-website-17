@@ -9,3 +9,14 @@ def test_api_health_and_environments_seeded(app_factory):
     assert envs["ok"] is True and envs["count"] >= 4
     prod = client.get("/api/environments?tier=production").get_json()
     assert prod["count"] == 1 and prod["environments"][0]["tier"] == "production"
+
+
+def test_api_comparisons_and_404s(app_factory):
+    client = app_factory("apicomp", seed_data=True).test_client()
+    comps = client.get("/api/comparisons").get_json()
+    assert comps["ok"] is True and comps["count"] >= 1
+    cid = comps["comparisons"][0]["id"]
+    findings = client.get(f"/api/comparisons/{cid}/findings?severity=critical").get_json()
+    assert findings["ok"] is True and findings["comparison_id"] == cid
+    assert client.get("/api/environments/9999/summary").status_code == 404
+    assert client.get("/api/comparisons/9999/findings").status_code == 404
