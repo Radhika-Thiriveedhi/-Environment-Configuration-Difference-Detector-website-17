@@ -69,3 +69,8 @@ def test_api_endpoints_security_headers(app_factory):
 def test_referrer_policy_header_set(app_factory):
     r = app_factory("refp", seed_data=False).test_client().get("/dashboard")
     assert r.headers.get("Referrer-Policy") == "strict-origin-when-cross-origin"
+
+
+def test_safe_resolve_strips_dirs(tmp_path):
+    resolved = safe_resolve_path(tmp_path, "sub/folder/prod.yaml")
+    assert resolved.parent == tmp_path.resolve() and resolved.name == "prod.yaml"

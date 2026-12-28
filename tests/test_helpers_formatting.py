@@ -16,3 +16,10 @@ def test_value_preview_and_severity_rank():
     assert format_value_preview(True) == "true"
     assert truncate_text("abcdefghij", max_len=5).endswith("…")
     assert severity_rank("critical") > severity_rank("high") > severity_rank("medium")
+
+
+def test_save_text_as_config_file(tmp_path):
+    from utils.file_handler import save_text_as_config_file
+
+    saved = save_text_as_config_file("app:\n  debug: false\n", "yaml", "stage-test", tmp_path)
+    assert saved["file_size"] > 0 and len(saved["checksum"]) == 64
