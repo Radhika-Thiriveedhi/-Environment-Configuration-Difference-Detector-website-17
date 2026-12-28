@@ -23,3 +23,8 @@ def test_save_text_as_config_file(tmp_path):
 
     saved = save_text_as_config_file("app:\n  debug: false\n", "yaml", "stage-test", tmp_path)
     assert saved["file_size"] > 0 and len(saved["checksum"]) == 64
+
+
+def test_format_bytes_large_units():
+    assert format_bytes(2 * 1024 * 1024) == "2.0 MB"
+    assert format_bytes(3 * 1024 * 1024 * 1024) == "3.0 GB"
