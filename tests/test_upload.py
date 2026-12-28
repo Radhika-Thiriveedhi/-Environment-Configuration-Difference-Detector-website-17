@@ -194,3 +194,23 @@ def test_api_configs_catalog_route(client):
     resp = test_client.get("/api/configs")
     assert resp.status_code == 200
     assert len(resp.get_json()["configs"]) >= 1
+
+
+def test_file_service_error_guards(app_factory):
+    from services.file_service import FileService
+
+    app = app_factory("fsguard", seed_data=False)
+    with app.app_context():
+        with pytest.raises(ValueError):
+            FileService.ingest_raw_text("x = 1", "toml", environment_id=999)
+        with pytest.raises(ValueError):
+            FileService.ingest_sample_file("missing.yaml", environment_id=999)
+
+
+def test_ingest_raw_text_empty_fails(app_factory):
+    from services.file_service import FileService
+
+    app = app_factory("fsempty", seed_data=True)
+    with app.app_context():
+        with pytest.raises(ValueError):
+            FileService.ingest_raw_text("   ", "json", environment_id=1)
