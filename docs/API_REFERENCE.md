@@ -9,3 +9,8 @@
 
 - `GET /api/comparisons` — Paginated run list (`?risk_level=`, `?q=`).
 - `GET /api/comparisons/<id>/findings` — Security and environment findings (`?severity=`).
+
+## Drift Analytics Endpoints
+
+- `GET /api/analytics/drift` — Cross-run weighted drift index summary.
+- `GET /api/comparisons/<id>/drift-analytics` — Ranked section hotspots for a comparison.
