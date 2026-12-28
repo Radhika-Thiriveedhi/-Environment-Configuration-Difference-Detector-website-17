@@ -58,3 +58,10 @@ def test_drift_api_security_headers(app_factory):
     resp = app_factory("drhdr", seed_data=False).test_client().get("/api/analytics/drift")
     assert resp.headers.get("X-Content-Type-Options") == "nosniff"
     assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
+
+
+def test_summarize_empty_comparison_safe():
+    from analyzer.drift_analytics import summarize_comparison_drift_analytics
+
+    out = summarize_comparison_drift_analytics({"id": 7, "title": "Empty", "result": {}})
+    assert out["comparison_id"] == 7 and out["weighted_drift"]["drift_band"] == "Aligned"
