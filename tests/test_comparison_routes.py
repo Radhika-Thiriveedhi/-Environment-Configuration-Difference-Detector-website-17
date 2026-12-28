@@ -21,3 +21,19 @@ def test_ini_sample_preset_comparison(app_factory):
     client = app_factory("inipres", seed_data=True).test_client()
     resp = client.post("/compare", data={"action": "preset", "preset": "ini_dev_vs_prod"}, follow_redirects=True)
     assert resp.status_code == 200 and b"Development (INI) vs Production (INI)" in resp.data
+
+
+def test_comparison_service_missing_ids(app_factory):
+    import pytest
+    from services.comparison_service import ComparisonService
+
+    app = app_factory("cmpguard", seed_data=False)
+    with app.app_context():
+        with pytest.raises(ValueError):
+            ComparisonService.compare_saved_configs(99, 100)
+
+
+def test_quick_compare_same_env_rejected(app_factory):
+    client = app_factory("cmpsame", seed_data=True).test_client()
+    resp = client.post("/environments/quick-compare", data={"base_env_id": "1", "target_env_id": "1"}, follow_redirects=True)
+    assert resp.status_code == 200 and b"Choose two different environments" in resp.data
