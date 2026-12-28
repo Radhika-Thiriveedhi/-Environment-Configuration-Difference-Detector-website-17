@@ -15,3 +15,9 @@ def test_comparison_detail_json_and_404(app_factory):
     j = client.get(f"/api/comparison/{cid}").get_json()
     assert j["id"] == cid and "summary" in j
     assert client.get("/comparison/9999", follow_redirects=True).status_code == 200
+
+
+def test_ini_sample_preset_comparison(app_factory):
+    client = app_factory("inipres", seed_data=True).test_client()
+    resp = client.post("/compare", data={"action": "preset", "preset": "ini_dev_vs_prod"}, follow_redirects=True)
+    assert resp.status_code == 200 and b"Development (INI) vs Production (INI)" in resp.data
