@@ -12,3 +12,10 @@ def test_flattener_and_extra_key_detector():
     assert flat_a["app.port"] == 8080
     extras = ExtraKeyDetector.detect(flat_a, flat_b, "Dev", "Prod")
     assert len(extras) == 1 and extras[0]["key_path"] == "app.metrics"
+
+
+def test_changed_vs_type_change_split():
+    a = {"app.port": 8080, "app.mode": "dev"}
+    b = {"app.port": "8080", "app.mode": "prod"}
+    assert len(ChangedValueDetector.detect(a, b, include_type_changes=False)) == 1
+    assert len(TypeChangeDetector.detect(a, b)) == 1
