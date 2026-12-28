@@ -13,6 +13,32 @@ from utils.helpers import utc_now_iso
 class ConfigurationModel:
     """Stores uploaded and parsed configuration snapshots per environment."""
 
+    _JOINED_SELECT = """
+        SELECT
+            c.*,
+            e.name AS environment_name,
+            e.slug AS environment_slug,
+            e.tier AS environment_tier
+        FROM configurations c
+        JOIN environments e ON e.id = c.environment_id
+    """
+
+    @classmethod
+    def _query_joined(
+        cls,
+        clause: str = "",
+        params: tuple[Any, ...] = (),
+        db_path: str | Path | None = None,
+    ) -> list[dict[str, Any]]:
+        with get_connection(db_path) as conn:
+            rows = conn.execute(f"{cls._JOINED_SELECT} {clause}", params).fetchall()
+        results: list[dict[str, Any]] = []
+        for row in rows:
+            item = dict(row)
+            item["parsed_data"] = json.loads(item["parsed_json"])
+            results.append(item)
+        return results
+
     @staticmethod
     def create(
         environment_id: int,
