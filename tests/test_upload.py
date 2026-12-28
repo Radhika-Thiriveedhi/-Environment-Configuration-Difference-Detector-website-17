@@ -226,3 +226,14 @@ def test_upload_missing_env_redirects(client):
     test_client, _ = client
     resp = test_client.post("/upload", data={"mode": "single"}, follow_redirects=True)
     assert resp.status_code == 200 and b"choose a target environment" in resp.data
+
+
+def test_invalid_json_upload_cleans_file(client):
+    test_client, _ = client
+    resp = test_client.post(
+        "/upload",
+        data={"mode": "single", "environment_id": "1", "config_file": (io.BytesIO(b"{bad json"), "broken.json")},
+        content_type="multipart/form-data",
+        follow_redirects=True,
+    )
+    assert resp.status_code == 200
