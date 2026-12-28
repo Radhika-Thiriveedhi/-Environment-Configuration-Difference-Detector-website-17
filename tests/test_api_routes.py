@@ -62,3 +62,8 @@ def test_api_env_summary_keys(app_factory):
 def test_api_comparisons_nonempty_fields(app_factory):
     items = app_factory("cmpflds", seed_data=True).test_client().get("/api/comparisons").get_json()["comparisons"]
     assert all("risk_level" in c and "drift_score" in c for c in items)
+
+
+def test_legacy_health_probe_ok(app_factory):
+    h = app_factory("hlth", seed_data=False).test_client().get("/health").get_json()
+    assert h["status"] == "ok" and h["service"] == "ConfigWatch"
