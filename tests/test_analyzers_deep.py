@@ -22,3 +22,20 @@ def test_environment_analyzer_rules():
     comp = ConfigComparator.compare({"database": {"timeout": 10}, "app": {"log_level": "INFO"}}, {"database": {}, "app": {"log_level": "DEBUG"}})
     findings = EnvironmentAnalyzer.analyze(comp, "Staging", "Production", target_tier="production")
     assert isinstance(findings, list)
+
+
+def test_risk_scorer_all_tiers():
+    from analyzer.risk_scorer import RiskScorer
+
+    assert RiskScorer.score([], [], 0, 0, 0.0)["verdict"] == "Aligned & Verified"
+    assert RiskScorer.score([{"severity": "medium"}] * 3, [], 0, 0, 0.0)["risk_level"] == "Medium"
+    assert RiskScorer.score([{"severity": "high"}], [], 0, 0, 0.0)["risk_level"] == "High"
+    capped = RiskScorer.score([{"severity": "critical"}] * 10, [], 5, 5, 50.0)
+    assert capped["risk_score"] == 100.0 and capped["risk_level"] == "Critical"
+
+
+def test_risk_scorer_unknown_severity_fallback():
+    from analyzer.risk_scorer import RiskScorer
+
+    res = RiskScorer.score([{"severity": "unknown"}], [], 0, 0, 0.0)
+    assert res["severity_counts"]["low"] == 1
