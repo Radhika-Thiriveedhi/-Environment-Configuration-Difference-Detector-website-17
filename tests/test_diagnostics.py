@@ -27,3 +27,9 @@ def test_diagnostics_empty_summary():
 def test_api_health_security_keys(app_factory):
     h = app_factory("hsec", seed_data=False).test_client().get("/api/health").get_json()
     assert h["security"]["httponly_cookie"] is True and h["security"]["samesite"] == "Lax"
+
+
+def test_diagnostics_api_sections_nonempty(app_factory):
+    data = app_factory("diagsec", seed_data=True).test_client().get("/api/diagnostics").get_json()
+    assert isinstance(data["latest_drift"]["affected_sections"], list)
+    assert data["latest_drift"]["total_differences"] > 0
