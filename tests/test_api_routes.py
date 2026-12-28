@@ -27,3 +27,8 @@ def test_dashboard_stats_and_html(app_factory):
     assert client.get("/api/dashboard-stats").status_code == 200
     dash = client.get("/dashboard")
     assert dash.status_code == 200 and b"cwChartPayload" in dash.data
+
+
+def test_api_unknown_tier_empty(app_factory):
+    res = app_factory("unktr", seed_data=True).test_client().get("/api/environments?tier=nonexistent").get_json()
+    assert res["ok"] is True and res["count"] == 0
