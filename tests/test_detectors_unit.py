@@ -56,3 +56,10 @@ def test_section_breakdown_zero_on_match():
     from comparator.nested_config_comparator import NestedConfigComparator
 
     assert NestedConfigComparator.build_section_breakdown([], [], [], []) == {}
+
+
+def test_flattener_preserves_lists_and_bools():
+    flat = ConfigFlattener.flatten({"cors": {"origins": ["https://cw.local"], "enabled": False}, "empty": None})
+    assert flat["cors.origins"] == ["https://cw.local"]
+    assert flat["cors.enabled"] is False
+    assert flat["empty"] is None
