@@ -8,3 +8,9 @@ def test_report_generate_download_and_delete(app_factory):
     with client.get("/reports/download/1") as dl:
         assert dl.status_code == 200 and b"differences" in dl.data
     assert client.post("/reports/1/delete", follow_redirects=True).status_code == 200
+
+
+def test_unsupported_report_type_rejected(app_factory):
+    client = app_factory("repbad", seed_data=True).test_client()
+    resp = client.post("/reports/generate", data={"comparison_id": "1", "report_type": "xml"}, follow_redirects=True)
+    assert resp.status_code == 200 and b"Unsupported report type" in resp.data
