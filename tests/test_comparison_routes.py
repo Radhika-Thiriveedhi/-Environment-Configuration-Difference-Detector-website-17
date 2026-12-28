@@ -59,3 +59,7 @@ def test_compare_invalid_preset_handled(app_factory):
 def test_index_renders_sample_presets(app_factory):
     html = app_factory("idxpr", seed_data=True).test_client().get("/").get_data(as_text=True)
     assert "ConfigWatch" in html and "Development" in html
+
+
+def test_comparison_json_404_on_missing(app_factory):
+    assert app_factory("cjson404", seed_data=False).test_client().get("/api/comparison/9999").status_code == 404
