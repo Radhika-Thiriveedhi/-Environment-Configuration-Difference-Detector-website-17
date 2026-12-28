@@ -63,3 +63,10 @@ def test_flattener_preserves_lists_and_bools():
     assert flat["cors.origins"] == ["https://cw.local"]
     assert flat["cors.enabled"] is False
     assert flat["empty"] is None
+
+
+def test_comparator_labels_preserved():
+    from comparator.config_comparator import ConfigComparator
+
+    res = ConfigComparator.compare({"a": 1}, {"a": 2}, base_label="Alpha", target_label="Beta")
+    assert res["base_label"] == "Alpha" and res["target_label"] == "Beta"
