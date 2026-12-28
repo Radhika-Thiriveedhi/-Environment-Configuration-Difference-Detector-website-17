@@ -37,3 +37,9 @@ def test_audit_run_selector_renders(app_factory):
     for path in ("/analysis/missing", "/analysis/changed", "/analysis/recommendations", "/analysis/security"):
         html = client.get(path).get_data(as_text=True)
         assert "Audit Run:" in html
+
+
+def test_history_risk_filter(app_factory):
+    client = app_factory("hflt", seed_data=True).test_client()
+    assert client.get("/history?risk_level=Critical").status_code == 200
+    assert client.get("/history?q=UnknownXYZ&risk_level=all").status_code == 200
