@@ -205,18 +205,7 @@ class ReportService:
                     ]
                 )
             sec_table = Table(sec_rows, colWidths=[0.7 * inch, 0.8 * inch, 1.8 * inch, 4.0 * inch], repeatRows=1)
-            sec_table.setStyle(
-                TableStyle(
-                    [
-                        ("BACKGROUND", (0, 0), (-1, 0), terracotta),
-                        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, stone_bg]),
-                        ("GRID", (0, 0), (-1, -1), 0.4, border_col),
-                        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                        ("TOPPADDING", (0, 0), (-1, -1), 4),
-                        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-                    ]
-                )
-            )
+            sec_table.setStyle(_report_table_style(terracotta, stone_bg, border_col))
             elements.append(sec_table)
         else:
             elements.append(Paragraph("No security issues detected.", cell_style))
@@ -240,18 +229,7 @@ class ReportService:
                     ]
                 )
             diff_table = Table(diff_rows, colWidths=[0.95 * inch, 2.05 * inch, 2.15 * inch, 2.15 * inch], repeatRows=1)
-            diff_table.setStyle(
-                TableStyle(
-                    [
-                        ("BACKGROUND", (0, 0), (-1, 0), charcoal),
-                        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, stone_bg]),
-                        ("GRID", (0, 0), (-1, -1), 0.4, border_col),
-                        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                        ("TOPPADDING", (0, 0), (-1, -1), 4),
-                        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-                    ]
-                )
-            )
+            diff_table.setStyle(_report_table_style(charcoal, stone_bg, border_col))
             elements.append(diff_table)
         else:
             elements.append(Paragraph("Configurations match identically.", cell_style))
@@ -271,32 +249,11 @@ class ReportService:
                     ]
                 )
             rec_table = Table(rec_rows, colWidths=[0.4 * inch, 0.8 * inch, 3.7 * inch, 2.4 * inch], repeatRows=1)
-            rec_table.setStyle(
-                TableStyle(
-                    [
-                        ("BACKGROUND", (0, 0), (-1, 0), charcoal),
-                        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, stone_bg]),
-                        ("GRID", (0, 0), (-1, -1), 0.4, border_col),
-                        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                        ("TOPPADDING", (0, 0), (-1, -1), 4),
-                        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-                    ]
-                )
-            )
+            rec_table.setStyle(_report_table_style(charcoal, stone_bg, border_col))
             elements.append(rec_table)
 
         doc.build(elements)
-        file_size = out_path.stat().st_size
-        report_id = ReportModel.create(
-            comparison_id=comparison_id,
-            report_type="pdf",
-            filename=filename,
-            file_path=str(out_path),
-            file_size=file_size,
-            masked_secrets=mask_secrets,
-            db_path=db_path,
-        )
-        return ReportModel.get_by_id(report_id, db_path=db_path) or {"id": report_id, "file_path": str(out_path)}
+        return _save_report_metadata(comparison_id, "pdf", filename, out_path, mask_secrets, db_path)
 
     @classmethod
     def generate_csv(
@@ -359,17 +316,7 @@ class ReportService:
         df = pd.DataFrame(records)
         df.to_csv(out_path, index=False, encoding="utf-8")
 
-        file_size = out_path.stat().st_size
-        report_id = ReportModel.create(
-            comparison_id=comparison_id,
-            report_type="csv",
-            filename=filename,
-            file_path=str(out_path),
-            file_size=file_size,
-            masked_secrets=mask_secrets,
-            db_path=db_path,
-        )
-        return ReportModel.get_by_id(report_id, db_path=db_path) or {"id": report_id, "file_path": str(out_path)}
+        return _save_report_metadata(comparison_id, "csv", filename, out_path, mask_secrets, db_path)
 
     @classmethod
     def generate_json(
@@ -416,14 +363,4 @@ class ReportService:
         }
         out_path.write_text(json.dumps(export_payload, indent=2, ensure_ascii=False), encoding="utf-8")
 
-        file_size = out_path.stat().st_size
-        report_id = ReportModel.create(
-            comparison_id=comparison_id,
-            report_type="json",
-            filename=filename,
-            file_path=str(out_path),
-            file_size=file_size,
-            masked_secrets=mask_secrets,
-            db_path=db_path,
-        )
-        return ReportModel.get_by_id(report_id, db_path=db_path) or {"id": report_id, "file_path": str(out_path)}
+        return _save_report_metadata(comparison_id, "json", filename, out_path, mask_secrets, db_path)
