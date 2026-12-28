@@ -177,3 +177,13 @@ def test_environment_crud_paste_compare_history_and_json_report(client):
     assert not_found.status_code == 404
     assert b"Page Not Found" in not_found.data
 
+
+
+def test_inline_paste_upload_mode(client):
+    test_client, _ = client
+    resp = test_client.post(
+        "/upload",
+        data={"mode": "paste", "environment_id": "1", "file_format": "yaml", "label": "ci_cfg", "raw_text": "app:\n  workers: 2\n"},
+        follow_redirects=True,
+    )
+    assert resp.status_code == 200 and b"YAML" in resp.data
