@@ -52,3 +52,9 @@ def test_format_hotspot_headline():
 
     assert "Zero drifting" in format_hotspot_headline([])
     assert "security (3 diffs)" in format_hotspot_headline([{"section": "security", "total": 3}])
+
+
+def test_drift_api_security_headers(app_factory):
+    resp = app_factory("drhdr", seed_data=False).test_client().get("/api/analytics/drift")
+    assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+    assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
