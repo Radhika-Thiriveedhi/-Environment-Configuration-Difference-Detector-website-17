@@ -86,3 +86,8 @@ def test_csv_export_neutralizes_formulas(app_factory, tmp_path):
         rep = ReportService.generate_csv(comp["id"], reports_dir=tmp_path, mask_secrets=False)
         csv_text = open(rep["file_path"], encoding="utf-8").read()
         assert "'=CMD" in csv_text and "'+SUM" in csv_text
+
+
+def test_audit_runtime_config_strong_secret():
+    rep = audit_runtime_config({"SECRET_KEY": "x" * 32, "SESSION_COOKIE_HTTPONLY": True, "SESSION_COOKIE_SAMESITE": "Lax", "MAX_CONTENT_LENGTH": 5242880})
+    assert rep["weak_secret_warning"] is False and rep["max_content_mb"] == 5.0
