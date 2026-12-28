@@ -37,6 +37,32 @@ def _resolve_allowed_exts(allowed_extensions: set[str] | None) -> set[str]:
 class FileService:
     """Manages configuration file ingestion, parsing, and snapshot persistence."""
 
+    @staticmethod
+    def _persist_snapshot(
+        environment_id: int,
+        saved: dict[str, Any],
+        parsed_meta: dict[str, Any],
+        parsed_data: dict[str, Any],
+        version_label: str,
+        set_active: bool,
+        db_path: str | Path | None,
+    ) -> dict[str, Any]:
+        config_id = ConfigurationModel.create(
+            environment_id=environment_id,
+            filename=saved["filename"],
+            original_filename=saved["original_filename"],
+            file_format=parsed_meta["format"],
+            stored_path=saved["stored_path"],
+            file_size=saved["file_size"],
+            checksum=saved["checksum"],
+            parsed_data=parsed_data,
+            key_count=parsed_meta["key_count"],
+            version_label=version_label.strip() or "v1.0",
+            is_active=set_active,
+            db_path=db_path,
+        )
+        return ConfigurationModel.get_by_id(config_id, db_path=db_path) or {"id": config_id}
+
     @classmethod
     def ingest_uploaded_file(
         cls,
@@ -68,22 +94,7 @@ class FileService:
             stored_path.unlink(missing_ok=True)
             raise
 
-        config_id = ConfigurationModel.create(
-            environment_id=environment_id,
-            filename=saved["filename"],
-            original_filename=saved["original_filename"],
-            file_format=parsed_meta["format"],
-            stored_path=saved["stored_path"],
-            file_size=saved["file_size"],
-            checksum=saved["checksum"],
-            parsed_data=parsed_meta["data"],
-            key_count=parsed_meta["key_count"],
-            version_label=version_label.strip() or "v1.0",
-            is_active=set_active,
-            db_path=db_path,
-        )
-        record = ConfigurationModel.get_by_id(config_id, db_path=db_path)
-        return record or {"id": config_id}
+        return cls._persist_snapshot(environment_id, saved, parsed_meta, parsed_meta["data"], version_label, set_active, db_path)
 
     @classmethod
     def ingest_raw_text(
@@ -109,22 +120,7 @@ class FileService:
         saved = save_text_as_config_file(raw_text, file_format, label, target_dir)
         parsed_meta = ParserFactory.parse_with_metadata(saved["stored_path"])
 
-        config_id = ConfigurationModel.create(
-            environment_id=environment_id,
-            filename=saved["filename"],
-            original_filename=saved["original_filename"],
-            file_format=parsed_meta["format"],
-            stored_path=saved["stored_path"],
-            file_size=saved["file_size"],
-            checksum=saved["checksum"],
-            parsed_data=parsed_data,
-            key_count=parsed_meta["key_count"],
-            version_label=version_label.strip() or "v1.0",
-            is_active=set_active,
-            db_path=db_path,
-        )
-        record = ConfigurationModel.get_by_id(config_id, db_path=db_path)
-        return record or {"id": config_id}
+        return cls._persist_snapshot(environment_id, saved, parsed_meta, parsed_data, version_label, set_active, db_path)
 
     @classmethod
     def ingest_sample_file(
