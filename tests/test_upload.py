@@ -214,3 +214,9 @@ def test_ingest_raw_text_empty_fails(app_factory):
     with app.app_context():
         with pytest.raises(ValueError):
             FileService.ingest_raw_text("   ", "json", environment_id=1)
+
+
+def test_upload_empty_file_rejected(client):
+    test_client, _ = client
+    resp = test_client.post("/upload", data={"mode": "single", "environment_id": "1"}, follow_redirects=True)
+    assert resp.status_code == 200 and b"select a configuration file" in resp.data
