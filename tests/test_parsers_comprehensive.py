@@ -19,3 +19,14 @@ def test_malformed_config_raises_error():
         ParserFactory.parse_text("{invalid_json::", "json")
     with pytest.raises(ConfigParseError):
         ParserFactory.parse_text("[broken", "toml")
+
+
+def test_all_sample_data_files_parse():
+    from pathlib import Path
+
+    sample_dir = Path(__file__).resolve().parent.parent / "sample_data"
+    files = sorted(p for p in sample_dir.iterdir() if p.is_file())
+    assert len(files) >= 6
+    for fp in files:
+        meta = ParserFactory.parse_with_metadata(fp)
+        assert meta["key_count"] > 0 and isinstance(meta["data"], dict)
