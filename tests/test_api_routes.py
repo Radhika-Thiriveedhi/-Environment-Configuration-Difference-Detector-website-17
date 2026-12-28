@@ -32,3 +32,9 @@ def test_dashboard_stats_and_html(app_factory):
 def test_api_unknown_tier_empty(app_factory):
     res = app_factory("unktr", seed_data=True).test_client().get("/api/environments?tier=nonexistent").get_json()
     assert res["ok"] is True and res["count"] == 0
+
+
+def test_api_env_summary_strips_raw_json(app_factory):
+    res = app_factory("stripjs", seed_data=True).test_client().get("/api/environments/1/summary").get_json()
+    assert res["ok"] is True and res["config_count"] >= 1
+    assert "parsed_json" not in res["configs"][0]
