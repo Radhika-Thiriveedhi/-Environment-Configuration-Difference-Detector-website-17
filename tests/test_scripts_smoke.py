@@ -22,3 +22,8 @@ def test_ci_workflow_present():
 
     wf = Path(__file__).resolve().parent.parent / ".github/workflows/ci.yml"
     assert wf.is_file() and "pytest -q" in wf.read_text(encoding="utf-8")
+
+
+def test_quality_auditor_counts_exact_zero():
+    rep = collect_quality_report()
+    assert rep == {"issues": [], "code_dupes": 0, "html_dupes": 0}

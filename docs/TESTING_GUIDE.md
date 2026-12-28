@@ -11,3 +11,7 @@ pytest -v
 ## Fixture Isolation
 
 `tests/conftest.py` provides `app_factory(tmp_path)` so every test runs on an isolated temporary SQLite database and export directory.
+
+## Zero-Duplication Guard
+
+`tests/test_scripts_smoke.py` verifies `collect_quality_report()` maintains zero code and HTML duplicate windows.
