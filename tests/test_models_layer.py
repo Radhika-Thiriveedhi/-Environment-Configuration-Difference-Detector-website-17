@@ -29,3 +29,19 @@ def test_seeded_standard_tiers_present(app_factory):
     with app.app_context():
         tiers = {e["tier"] for e in EnvironmentModel.list_all()}
         assert {"development", "testing", "staging", "production"}.issubset(tiers)
+
+
+def test_comparison_model_filters(app_factory):
+    app = app_factory("cmpflt", seed_data=True)
+    with app.app_context():
+        assert len(ComparisonModel.list_all(search="nonexistent_match_xyz")) == 0
+        sec_findings = ComparisonModel.list_findings(category="security")
+        assert isinstance(sec_findings, list)
+
+
+def test_comparison_latest_matches_list(app_factory):
+    app = app_factory("cmplat", seed_data=True)
+    with app.app_context():
+        all_rows = ComparisonModel.list_all()
+        latest = ComparisonModel.get_latest()
+        assert latest is not None and latest["id"] == all_rows[0]["id"]
