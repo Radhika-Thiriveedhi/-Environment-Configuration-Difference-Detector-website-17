@@ -48,3 +48,9 @@ def test_compare_same_saved_config_rejected(app_factory):
     client = app_factory("cmpsamecfg", seed_data=True).test_client()
     resp = client.post("/compare", data={"action": "saved", "base_config_id": "1", "target_config_id": "1"}, follow_redirects=True)
     assert resp.status_code == 200 and b"two distinct configurations" in resp.data
+
+
+def test_compare_invalid_preset_handled(app_factory):
+    client = app_factory("cmpbadp", seed_data=True).test_client()
+    resp = client.post("/compare", data={"action": "preset", "preset": "unknown_preset"}, follow_redirects=True)
+    assert resp.status_code == 200 and b"Unknown sample preset" in resp.data
