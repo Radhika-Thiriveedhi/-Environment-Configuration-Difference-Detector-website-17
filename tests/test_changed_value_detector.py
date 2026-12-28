@@ -25,3 +25,16 @@ def test_changed_value_detector_handles_bool_vs_int_cleanly():
 
     changed_all = ChangedValueDetector.detect(base_flat, target_flat, include_type_changes=True)
     assert len(changed_all) == 3
+
+
+def test_changed_detector_type_flag():
+    from comparator.changed_value_detector import ChangedValueDetector
+
+    assert ChangedValueDetector.detect({"p": 80}, {"p": "80"}, include_type_changes=False) == []
+    assert len(ChangedValueDetector.detect({"p": 80}, {"p": "80"}, include_type_changes=True)) == 1
+
+
+def test_changed_detector_identical_values():
+    from comparator.changed_value_detector import ChangedValueDetector
+
+    assert ChangedValueDetector.detect({"k": "same"}, {"k": "same"}) == []
