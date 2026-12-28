@@ -19,3 +19,11 @@ def test_changed_vs_type_change_split():
     b = {"app.port": "8080", "app.mode": "prod"}
     assert len(ChangedValueDetector.detect(a, b, include_type_changes=False)) == 1
     assert len(TypeChangeDetector.detect(a, b)) == 1
+
+
+def test_nested_section_breakdown_totals():
+    from comparator.config_comparator import ConfigComparator
+
+    res = ConfigComparator.compare({"db": {"host": "a"}, "api": {"rate": 10}}, {"db": {"host": "b"}})
+    assert res["section_breakdown"]["db"]["changed"] == 1
+    assert res["section_breakdown"]["api"]["missing"] == 1
