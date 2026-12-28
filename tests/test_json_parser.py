@@ -29,3 +29,12 @@ def test_parse_invalid_json_raises():
 def test_parse_empty_json_raises():
     with pytest.raises(ConfigParseError):
         JsonParser.parse_content("   ", source_name="empty.json")
+
+
+def test_json_non_object_root_rejected():
+    import pytest
+    from config_parser import ConfigParseError
+    from config_parser.json_parser import JsonParser
+
+    with pytest.raises(ConfigParseError):
+        JsonParser.parse_content('"scalar_string"')
