@@ -187,3 +187,10 @@ def test_inline_paste_upload_mode(client):
         follow_redirects=True,
     )
     assert resp.status_code == 200 and b"YAML" in resp.data
+
+
+def test_api_configs_catalog_route(client):
+    test_client, _ = client
+    resp = test_client.get("/api/configs")
+    assert resp.status_code == 200
+    assert len(resp.get_json()["configs"]) >= 1
