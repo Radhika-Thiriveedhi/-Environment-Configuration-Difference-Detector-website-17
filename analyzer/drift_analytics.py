@@ -94,3 +94,13 @@ def summarize_comparison_drift_analytics(comparison: dict[str, Any]) -> dict[str
         "hotspots": hotspots[:5],
         "high_or_critical_findings": count_critical_drift_items(result),
     }
+
+
+def summarize_workspace_drift(comparisons: list[dict[str, Any]]) -> dict[str, Any]:
+    """Aggregate weighted drift analytics across stored workspace comparisons."""
+    if not comparisons:
+        return {"evaluated_runs": 0, "average_weighted_index": 0.0, "high_exposure_runs": 0}
+    items = [summarize_comparison_drift_analytics(c) for c in comparisons]
+    avg_idx = round(sum(i["weighted_drift"]["weighted_index"] for i in items) / len(items), 1)
+    high_cnt = sum(1 for i in items if i["exposure"]["band"] == "High Exposure")
+    return {"evaluated_runs": len(items), "average_weighted_index": avg_idx, "high_exposure_runs": high_cnt}
