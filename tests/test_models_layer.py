@@ -14,3 +14,11 @@ def test_environment_and_configuration_queries(app_factory):
         assert prod is not None and prod["tier"] == "production"
         active = ConfigurationModel.get_active_for_environment(prod["id"])
         assert active is not None and isinstance(active["parsed_data"], dict)
+
+
+def test_set_active_and_stats(app_factory):
+    app = app_factory("modstat", seed_data=True)
+    with app.app_context():
+        assert ConfigurationModel.set_active(1) is True
+        stats = ComparisonModel.get_dashboard_stats()
+        assert stats["total_comparisons"] >= 1
