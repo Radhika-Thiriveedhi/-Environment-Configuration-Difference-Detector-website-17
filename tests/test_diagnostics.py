@@ -17,3 +17,8 @@ def test_api_diagnostics_endpoint(app_factory):
     assert data["ok"] is True
     assert "supported_formats" in data["capabilities"]
     assert data["latest_drift"]["affected_section_count"] >= 0
+
+
+def test_diagnostics_empty_summary():
+    out = summarize_drift_totals({})
+    assert out["total_differences"] == 0 and out["affected_section_count"] == 0
