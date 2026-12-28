@@ -6,3 +6,5 @@
 ## Documentation Suite
 
 Published `ARCHITECTURE.md`, `SECURITY.md`, `API_REFERENCE.md`, `TESTING_GUIDE.md`, `SCORING_MODEL.md`, `OPERATIONS_RUNBOOK.md`, and `CONTRIBUTING_GUIDE.md`.
+
+Ready for Contributor Features (`drift_analytics` & `parity_readiness`).
