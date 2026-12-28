@@ -9,3 +9,11 @@ def test_engine_capabilities_summary(app_factory):
     assert {"json", "yaml", "ini", "toml"}.issubset(set(cap["supported_formats"]))
     assert "production" in cap["environment_tiers"]
     assert cap["max_upload_mb"] == 5.0
+
+
+def test_api_diagnostics_endpoint(app_factory):
+    client = app_factory("diagapi", seed_data=True).test_client()
+    data = client.get("/api/diagnostics").get_json()
+    assert data["ok"] is True
+    assert "supported_formats" in data["capabilities"]
+    assert data["latest_drift"]["affected_section_count"] >= 0
