@@ -30,3 +30,10 @@ def test_analysis_empty_workspace_renders(app_factory):
     client = app_factory("anaemp", seed_data=False).test_client()
     for path in ("/analysis/missing", "/analysis/changed", "/analysis/security", "/analysis/recommendations"):
         assert client.get(path).status_code == 200 and b"No comparison selected" in client.get(path).data
+
+
+def test_audit_run_selector_renders(app_factory):
+    client = app_factory("audsel", seed_data=True).test_client()
+    for path in ("/analysis/missing", "/analysis/changed", "/analysis/recommendations", "/analysis/security"):
+        html = client.get(path).get_data(as_text=True)
+        assert "Audit Run:" in html
