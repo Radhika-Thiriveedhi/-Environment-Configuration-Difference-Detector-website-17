@@ -94,52 +94,19 @@ class ConfigurationModel:
         db_path: str | Path | None = None,
     ) -> list[dict[str, Any]]:
         """List configuration snapshots joined with environment details."""
-        query = """
-            SELECT
-                c.*,
-                e.name AS environment_name,
-                e.slug AS environment_slug,
-                e.tier AS environment_tier
-            FROM configurations c
-            JOIN environments e ON e.id = c.environment_id
-        """
-        params: tuple[Any, ...] = ()
-        if environment_id is not None:
-            query += " WHERE c.environment_id = ?"
-            params = (environment_id,)
-        query += " ORDER BY c.is_active DESC, c.uploaded_at DESC, c.id DESC"
-
-        with get_connection(db_path) as conn:
-            rows = conn.execute(query, params).fetchall()
-        results: list[dict[str, Any]] = []
-        for row in rows:
-            item = dict(row)
-            item["parsed_data"] = json.loads(item["parsed_json"])
-            results.append(item)
-        return results
+        where = "WHERE c.environment_id = ?" if environment_id is not None else ""
+        params = (environment_id,) if environment_id is not None else ()
+        return ConfigurationModel._query_joined(
+            f"{where} ORDER BY c.is_active DESC, c.uploaded_at DESC, c.id DESC",
+            params,
+            db_path=db_path,
+        )
 
     @staticmethod
     def get_by_id(config_id: int, db_path: str | Path | None = None) -> dict[str, Any] | None:
         """Fetch a single configuration snapshot including environment metadata."""
-        with get_connection(db_path) as conn:
-            row = conn.execute(
-                """
-                SELECT
-                    c.*,
-                    e.name AS environment_name,
-                    e.slug AS environment_slug,
-                    e.tier AS environment_tier
-                FROM configurations c
-                JOIN environments e ON e.id = c.environment_id
-                WHERE c.id = ?
-                """,
-                (config_id,),
-            ).fetchone()
-        if not row:
-            return None
-        item = dict(row)
-        item["parsed_data"] = json.loads(item["parsed_json"])
-        return item
+        rows = ConfigurationModel._query_joined("WHERE c.id = ?", (config_id,), db_path=db_path)
+        return rows[0] if rows else None
 
     @staticmethod
     def get_active_for_environment(
@@ -147,27 +114,12 @@ class ConfigurationModel:
         db_path: str | Path | None = None,
     ) -> dict[str, Any] | None:
         """Return the active (or most recent) configuration snapshot for an environment."""
-        with get_connection(db_path) as conn:
-            row = conn.execute(
-                """
-                SELECT
-                    c.*,
-                    e.name AS environment_name,
-                    e.slug AS environment_slug,
-                    e.tier AS environment_tier
-                FROM configurations c
-                JOIN environments e ON e.id = c.environment_id
-                WHERE c.environment_id = ?
-                ORDER BY c.is_active DESC, c.uploaded_at DESC, c.id DESC
-                LIMIT 1
-                """,
-                (environment_id,),
-            ).fetchone()
-        if not row:
-            return None
-        item = dict(row)
-        item["parsed_data"] = json.loads(item["parsed_json"])
-        return item
+        rows = ConfigurationModel._query_joined(
+            "WHERE c.environment_id = ? ORDER BY c.is_active DESC, c.uploaded_at DESC, c.id DESC LIMIT 1",
+            (environment_id,),
+            db_path=db_path,
+        )
+        return rows[0] if rows else None
 
     @staticmethod
     def set_active(config_id: int, db_path: str | Path | None = None) -> bool:
