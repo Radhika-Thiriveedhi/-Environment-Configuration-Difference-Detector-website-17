@@ -615,3 +615,9 @@ code {
     padding: 1rem;
   }
 }
+
+.cw-input:focus-visible,
+.cw-nav-item:focus-visible {
+  outline: 2px solid #c2410c;
+  outline-offset: 2px;
+}
