@@ -65,3 +65,8 @@ def test_summarize_empty_comparison_safe():
 
     out = summarize_comparison_drift_analytics({"id": 7, "title": "Empty", "result": {}})
     assert out["comparison_id"] == 7 and out["weighted_drift"]["drift_band"] == "Aligned"
+
+
+def test_weighted_drift_index_capped():
+    res = compute_weighted_drift_index({"missing_count": 100, "total_unique_keys": 5})
+    assert res["weighted_index"] == 100.0
