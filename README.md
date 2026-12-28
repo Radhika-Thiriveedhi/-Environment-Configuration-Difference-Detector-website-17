@@ -62,3 +62,8 @@ pytest -v
 - [Architecture Overview](docs/ARCHITECTURE.md) | [Security Posture](docs/SECURITY.md)
 - [REST API Reference](docs/API_REFERENCE.md) | [Testing Guide](docs/TESTING_GUIDE.md)
 - [Scoring Model](docs/SCORING_MODEL.md) | [Drift Pipeline](docs/DRIFT_PIPELINE.md)
+
+```bash
+python scripts/check_quality.py
+python scripts/verify_platform.py
+```
