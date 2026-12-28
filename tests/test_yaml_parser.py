@@ -28,3 +28,12 @@ def test_parse_yaml_dates_converted_to_iso():
 def test_parse_invalid_yaml_raises():
     with pytest.raises(ConfigParseError):
         YamlParser.parse_content("app:\n  port: [1, 2\n")
+
+
+def test_yaml_empty_document_rejected():
+    import pytest
+    from config_parser import ConfigParseError
+    from config_parser.yaml_parser import YamlParser
+
+    with pytest.raises(ConfigParseError):
+        YamlParser.parse_content("app:\n  [invalid_yaml")
