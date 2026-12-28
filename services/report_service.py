@@ -34,6 +34,39 @@ def _resolve_reports_dir(reports_dir: str | Path | None) -> Path:
     return path
 
 
+def _report_table_style(header_bg, stone_bg, border_col) -> TableStyle:
+    return TableStyle(
+        [
+            ("BACKGROUND", (0, 0), (-1, 0), header_bg),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, stone_bg]),
+            ("GRID", (0, 0), (-1, -1), 0.4, border_col),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("TOPPADDING", (0, 0), (-1, -1), 4),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+        ]
+    )
+
+
+def _save_report_metadata(
+    comparison_id: int,
+    report_type: str,
+    filename: str,
+    out_path: Path,
+    mask_secrets: bool,
+    db_path: str | Path | None,
+) -> dict[str, Any]:
+    report_id = ReportModel.create(
+        comparison_id=comparison_id,
+        report_type=report_type,
+        filename=filename,
+        file_path=str(out_path),
+        file_size=out_path.stat().st_size,
+        masked_secrets=mask_secrets,
+        db_path=db_path,
+    )
+    return ReportModel.get_by_id(report_id, db_path=db_path) or {"id": report_id, "file_path": str(out_path)}
+
+
 class ReportService:
     """Generates downloadable PDF, CSV, and JSON reports for any stored comparison."""
 
