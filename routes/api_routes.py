@@ -40,3 +40,26 @@ def api_health():
             "security": audit_runtime_config(current_app.config),
         }
     )
+
+
+@api_bp.route("/environments")
+def api_list_environments():
+    """Return all registered deployment environments and active snapshot counts."""
+    envs = EnvironmentModel.list_all()
+    tier = request.args.get("tier", "").strip().lower()
+    if tier:
+        envs = [e for e in envs if str(e.get("tier", "")).lower() == tier]
+    return jsonify({"ok": True, "count": len(envs), "environments": envs})
+
+
+@api_bp.route("/environments/<int:env_id>/summary")
+def api_environment_summary(env_id: int):
+    """Return environment metadata alongside stored configuration snapshots."""
+    env, err = _load_environment_or_404(env_id)
+    if err is not None:
+        return err
+    configs = [
+        {k: v for k, v in cfg.items() if k not in {"parsed_json", "parsed_data"}}
+        for cfg in ConfigurationModel.list_all(environment_id=env_id)
+    ]
+    return jsonify({"ok": True, "environment": env, "config_count": len(configs), "configs": configs})
