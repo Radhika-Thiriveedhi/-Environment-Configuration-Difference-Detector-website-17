@@ -20,3 +20,11 @@ def test_flattener_and_unflattener_round_trip():
     flat = ConfigFlattener.flatten(nested)
     assert flat == {"app.port": 8080, "app.debug": False, "security.cors": ["*"]}
     assert ConfigFlattener.unflatten(flat) == nested
+
+
+def test_normalizer_rejects_list_root():
+    import pytest
+    from comparator.config_normalizer import ConfigNormalizer
+
+    with pytest.raises(TypeError):
+        ConfigNormalizer.normalize([1, 2])
