@@ -49,3 +49,13 @@ def test_sensitive_detector_tokens_and_placeholders():
     by_key = {x["key_path"]: x for x in inv}
     assert by_key["api.token"]["exposure_status"] == "exposed_literal"
     assert by_key["database.password"]["exposure_status"] == "placeholder_safe"
+
+
+def test_analysis_masks_sensitive_diff_rows():
+    from comparator.config_comparator import ConfigComparator
+    from services.analysis_service import AnalysisService
+
+    comp = ConfigComparator.compare({"auth": {"api_key": "dev-123456789"}}, {"auth": {"api_key": "prod-987654321"}})
+    AnalysisService.analyze(comp, "Dev", "Prod", target_tier="production")
+    row = comp["side_by_side_rows"][0]
+    assert row["is_sensitive"] is True and row["base_masked"] != "dev-123456789"
