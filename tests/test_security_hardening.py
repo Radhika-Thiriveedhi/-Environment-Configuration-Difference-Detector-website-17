@@ -64,3 +64,8 @@ def test_api_endpoints_security_headers(app_factory):
         r = client.get(path)
         assert r.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
         assert r.headers.get("X-Content-Type-Options") == "nosniff"
+
+
+def test_referrer_policy_header_set(app_factory):
+    r = app_factory("refp", seed_data=False).test_client().get("/dashboard")
+    assert r.headers.get("Referrer-Policy") == "strict-origin-when-cross-origin"
