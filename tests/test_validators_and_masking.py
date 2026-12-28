@@ -27,3 +27,8 @@ def test_mask_config_dict_non_mutating():
     masked = mask_config_dict(src)
     assert masked["database"]["password"] != "real-secret-value"
     assert src["database"]["password"] == "real-secret-value"
+
+
+def test_production_tier_is_protected():
+    ok, _errs, cleaned = validate_environment_form({"name": "US Prod", "tier": "production", "is_protected": "0"})
+    assert ok is True and cleaned["is_protected"] == 1
