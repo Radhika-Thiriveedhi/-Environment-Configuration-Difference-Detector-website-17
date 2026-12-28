@@ -56,3 +56,16 @@ def test_csv_formula_and_hash_helpers(tmp_path):
 def test_branded_404_error_page(app_factory):
     resp = app_factory("e404", seed_data=False).test_client().get("/nonexistent-route-cw")
     assert resp.status_code == 404 and b"Page Not Found" in resp.data
+
+
+def test_api_endpoints_security_headers(app_factory):
+    client = app_factory("apihd", seed_data=True).test_client()
+    for path in ("/api/health", "/api/environments", "/api/comparisons", "/api/diagnostics"):
+        r = client.get(path)
+        assert r.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
+        assert r.headers.get("X-Content-Type-Options") == "nosniff"
+
+
+def test_referrer_policy_header_set(app_factory):
+    r = app_factory("refp", seed_data=False).test_client().get("/dashboard")
+    assert r.headers.get("Referrer-Policy") == "strict-origin-when-cross-origin"
