@@ -17,3 +17,10 @@ def test_history_rerun_and_delete(app_factory):
     assert client.get("/api/comparisons").get_json()["count"] == before + 1
     assert client.post(f"/history/{cid}/delete", follow_redirects=True).status_code == 200
     assert client.get("/api/comparisons").get_json()["count"] == before
+
+
+def test_analysis_missing_comparison_redirects(app_factory):
+    client = app_factory("anamiss", seed_data=True).test_client()
+    for sub in ("missing", "changed", "security", "recommendations"):
+        resp = client.get(f"/comparison/9999/{sub}", follow_redirects=True)
+        assert resp.status_code == 200 and b"Comparison not found" in resp.data
