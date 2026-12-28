@@ -9,6 +9,7 @@ from flask import Flask, render_template
 from config import Config
 from database.db import init_db, seed_default_data
 from routes.analysis_routes import analysis_bp
+from routes.api_routes import api_bp
 from routes.comparison_routes import comparison_bp
 from routes.environment_routes import env_bp
 from routes.history_routes import history_bp
@@ -47,6 +48,7 @@ def create_app(
     app.register_blueprint(analysis_bp)
     app.register_blueprint(history_bp)
     app.register_blueprint(report_bp)
+    app.register_blueprint(api_bp)
 
     # Register error handlers
     @app.errorhandler(404)
