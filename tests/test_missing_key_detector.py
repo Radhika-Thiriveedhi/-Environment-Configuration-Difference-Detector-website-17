@@ -29,3 +29,9 @@ def test_missing_key_detector_disjoint_sets():
 
     items = MissingKeyDetector.detect({"a.key": 1, "b.key": 2}, {"b.key": 2}, "Dev", "Prod")
     assert len(items) == 1 and items[0]["key_path"] == "a.key" and items[0]["target_type"] == "missing"
+
+
+def test_missing_key_detector_identical_empty():
+    from comparator.missing_key_detector import MissingKeyDetector
+
+    assert MissingKeyDetector.detect({"x": 1}, {"x": 2}) == []
