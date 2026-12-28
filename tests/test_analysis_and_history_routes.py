@@ -24,3 +24,9 @@ def test_analysis_missing_comparison_redirects(app_factory):
     for sub in ("missing", "changed", "security", "recommendations"):
         resp = client.get(f"/comparison/9999/{sub}", follow_redirects=True)
         assert resp.status_code == 200 and b"Comparison not found" in resp.data
+
+
+def test_analysis_empty_workspace_renders(app_factory):
+    client = app_factory("anaemp", seed_data=False).test_client()
+    for path in ("/analysis/missing", "/analysis/changed", "/analysis/security", "/analysis/recommendations"):
+        assert client.get(path).status_code == 200 and b"No comparison selected" in client.get(path).data
