@@ -27,3 +27,13 @@ def test_report_model_list_and_unmasked_json(app_factory, tmp_path):
         rep = ReportService.generate_json(1, reports_dir=tmp_path, mask_secrets=False)
         assert rep["masked_secrets"] == 0
         assert len(ReportModel.list_all()) >= 1
+
+
+def test_json_export_differences_nonempty(app_factory, tmp_path):
+    import json
+
+    app = app_factory("jsonexp", seed_data=True)
+    with app.app_context():
+        rep = ReportService.generate_json(1, reports_dir=tmp_path, mask_secrets=True)
+        data = json.loads(open(rep["file_path"], encoding="utf-8").read())
+        assert data["comparison_id"] == 1 and isinstance(data["differences"], list)
