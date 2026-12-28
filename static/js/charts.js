@@ -85,3 +85,157 @@ window.ConfigWatchCharts = (() => {
 
     container.replaceChildren(header, bar, legend);
   }
+
+  function renderRiskTrendChart(container, trendItems) {
+    if (!container) return;
+    if (!trendItems || trendItems.length === 0) {
+      _emptyNotice(container, "Run comparisons to visualize risk and drift trends.");
+      return;
+    }
+
+    const width = 560;
+    const height = 210;
+    const padLeft = 36;
+    const padBottom = 34;
+    const padTop = 18;
+    const plotW = width - padLeft - 16;
+    const plotH = height - padTop - padBottom;
+    const groupW = plotW / trendItems.length;
+    const barW = Math.min(22, Math.max(10, groupW * 0.28));
+
+    const legend = _el("div", "d-flex gap-3 mb-2 small");
+    [
+      { color: COLORS.risk, text: "Risk Score" },
+      { color: COLORS.drift, text: "Drift %" },
+    ].forEach((row) => {
+      const span = _el("span");
+      const dot = _el("span", "cw-legend-dot");
+      dot.style.background = row.color;
+      span.append(dot, document.createTextNode(row.text));
+      legend.appendChild(span);
+    });
+
+    const svg = _svgEl("svg", {
+      viewBox: `0 0 ${width} ${height}`,
+      width: "100%",
+      height: "210",
+      role: "img",
+      "aria-label": "Risk and Drift Trend",
+    });
+
+    [0, 25, 50, 75, 100].forEach((val) => {
+      const y = padTop + plotH - (val / 100) * plotH;
+      svg.appendChild(
+        _svgEl("line", {
+          x1: padLeft,
+          y1: y,
+          x2: width - 10,
+          y2: y,
+          stroke: COLORS.grid,
+          "stroke-dasharray": "3,3",
+        })
+      );
+      svg.appendChild(
+        _svgEl(
+          "text",
+          {
+            x: padLeft - 6,
+            y: y + 4,
+            "text-anchor": "end",
+            "font-size": "10",
+            fill: COLORS.text,
+          },
+          val
+        )
+      );
+    });
+
+    trendItems.forEach((item, idx) => {
+      const cx = padLeft + idx * groupW + groupW / 2;
+      const riskVal = Math.min(100, Math.max(0, Number(item.risk_score || 0)));
+      const driftVal = Math.min(100, Math.max(0, Number(item.drift_score || 0)));
+      const riskH = (riskVal / 100) * plotH;
+      const driftH = (driftVal / 100) * plotH;
+      const group = _svgEl("g", {});
+
+      const rRect = _svgEl("rect", {
+        x: cx - barW - 2,
+        y: padTop + plotH - riskH,
+        width: barW,
+        height: riskH,
+        rx: 3,
+        fill: COLORS.risk,
+      });
+      rRect.appendChild(_svgEl("title", {}, `${item.label} — Risk Score: ${riskVal}`));
+
+      const dRect = _svgEl("rect", {
+        x: cx + 2,
+        y: padTop + plotH - driftH,
+        width: barW,
+        height: driftH,
+        rx: 3,
+        fill: COLORS.drift,
+      });
+      dRect.appendChild(_svgEl("title", {}, `${item.label} — Drift: ${driftVal}%`));
+
+      const labelNode = _svgEl(
+        "text",
+        {
+          x: cx,
+          y: height - 10,
+          "text-anchor": "middle",
+          "font-size": "10",
+          fill: COLORS.text,
+        },
+        String(item.label || "").slice(0, 14)
+      );
+      group.append(rRect, dRect, labelNode);
+      svg.appendChild(group);
+    });
+
+    container.replaceChildren(legend, svg);
+  }
+
+  function renderSectionDriftChart(container, sectionBreakdown) {
+    if (!container) return;
+    const entries = Object.entries(sectionBreakdown || {});
+    if (entries.length === 0) {
+      _emptyNotice(container, "No section-level drift detected in latest comparison.");
+      return;
+    }
+
+    const maxTotal = Math.max(...entries.map(([, v]) => v.total || 0), 1);
+    const fragment = document.createDocumentFragment();
+    entries.forEach(([section, counts]) => {
+      const wrap = _el("div", "mb-2");
+      const meta = _el("div", "d-flex justify-content-between small mb-1");
+      meta.append(
+        _el("code", "", section),
+        _el("span", "text-muted", `${counts.total} diffs (M:${counts.missing} C:${counts.changed} E:${counts.extra} T:${counts.type_change})`)
+      );
+      const bar = _el("div", "cw-seg-bar mb-0");
+      bar.style.height = "12px";
+      [
+        { val: counts.missing, color: COLORS.missing },
+        { val: counts.changed, color: COLORS.changed },
+        { val: counts.extra, color: COLORS.extra },
+        { val: counts.type_change, color: COLORS.typeChanges },
+      ].forEach((segSpec) => {
+        const part = _el("div", "cw-seg-part");
+        part.style.width = `${((segSpec.val / maxTotal) * 100).toFixed(1)}%`;
+        part.style.background = segSpec.color;
+        bar.appendChild(part);
+      });
+      wrap.append(meta, bar);
+      fragment.appendChild(wrap);
+    });
+
+    container.replaceChildren(fragment);
+  }
+
+  return {
+    renderDriftBreakdownChart,
+    renderRiskTrendChart,
+    renderSectionDriftChart,
+  };
+})();
