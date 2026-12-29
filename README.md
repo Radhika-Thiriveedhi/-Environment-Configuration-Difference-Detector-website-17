@@ -73,3 +73,7 @@ python scripts/verify_platform.py
 - Weighted Drift Analytics (`GET /api/analytics/drift`) — [docs/DRIFT_ANALYTICS.md](docs/DRIFT_ANALYTICS.md)
 - Promotion & Parity Readiness (`GET /api/analytics/parity`) — [docs/PARITY_READINESS.md](docs/PARITY_READINESS.md)
 - [Contributors Roster](docs/CONTRIBUTORS.md) & [Contribution Guide](docs/CONTRIBUTING_GUIDE.md)
+
+## Release Baseline
+
+Version `1.0.0` — Offline-verified Environment Configuration Difference Detector.
