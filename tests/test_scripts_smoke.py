@@ -27,3 +27,9 @@ def test_ci_workflow_present():
 def test_quality_auditor_counts_exact_zero():
     rep = collect_quality_report()
     assert rep == {"issues": [], "code_dupes": 0, "html_dupes": 0}
+
+
+def test_smoke_checks_analytics_endpoints():
+    from scripts.verify_platform import run_smoke_verification
+
+    assert run_smoke_verification().get("analytics_checked") is True
