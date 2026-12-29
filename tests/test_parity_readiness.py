@@ -22,3 +22,11 @@ def test_section_density_and_headline():
     density = summarize_section_key_density({"db.host": "a", "db.port": 5432, "app.name": "cw"})
     assert density[0] == {"section": "db", "key_count": 2}
     assert "Zero protected" in format_parity_headline([])
+
+
+def test_parity_api_endpoints(app_factory):
+    client = app_factory("parapi", seed_data=True).test_client()
+    ws = client.get("/api/analytics/parity").get_json()
+    assert ws["ok"] is True and ws["parity"]["evaluated_environments"] >= 4
+    single = client.get("/api/environments/4/parity-audit").get_json()
+    assert single["ok"] is True and single["audit"]["environment_id"] == 4
