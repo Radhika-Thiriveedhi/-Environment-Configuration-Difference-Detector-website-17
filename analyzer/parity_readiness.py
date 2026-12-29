@@ -41,3 +41,24 @@ def summarize_section_key_density(flat_cfg: dict[str, Any]) -> list[dict[str, An
         buckets[sec] = buckets.get(sec, 0) + 1
     rows = [{"section": k, "key_count": v} for k, v in buckets.items()]
     return sorted(rows, key=lambda r: (-r["key_count"], r["section"]))
+
+
+def audit_environment_readiness(env: dict[str, Any], flat_cfg: dict[str, Any] | None) -> dict[str, Any]:
+    """Assemble secret compliance, section density, and promotion gate badge for an environment."""
+    flat = flat_cfg or {}
+    compliance = evaluate_secret_compliance(flat, str(env.get("name", "Environment")))
+    gate = format_promotion_gate_badge(
+        compliance["compliance_pct"],
+        compliance["exposed_literals"],
+        bool(env.get("is_protected", 0)),
+    )
+    return {
+        "environment_id": env.get("id"),
+        "environment_name": env.get("name", ""),
+        "tier": env.get("tier", "custom"),
+        "has_active_config": bool(flat),
+        "total_keys": len(flat),
+        "compliance": compliance,
+        "promotion_gate": gate,
+        "top_sections": summarize_section_key_density(flat)[:5],
+    }
