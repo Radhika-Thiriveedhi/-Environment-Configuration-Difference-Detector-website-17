@@ -30,3 +30,7 @@ def test_parity_api_endpoints(app_factory):
     assert ws["ok"] is True and ws["parity"]["evaluated_environments"] >= 4
     single = client.get("/api/environments/4/parity-audit").get_json()
     assert single["ok"] is True and single["audit"]["environment_id"] == 4
+
+
+def test_missing_environment_parity_404(app_factory):
+    assert app_factory("par404", seed_data=False).test_client().get("/api/environments/9999/parity-audit").status_code == 404
