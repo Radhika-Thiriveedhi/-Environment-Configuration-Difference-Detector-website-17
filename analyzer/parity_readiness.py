@@ -22,3 +22,12 @@ def evaluate_secret_compliance(flat_cfg: dict[str, Any], env_label: str) -> dict
         "compliance_pct": compliance_pct,
         "compliant": exposed == 0,
     }
+
+
+def format_promotion_gate_badge(compliance_pct: float, exposed_literals: int, is_protected: bool) -> dict[str, str]:
+    """Determine release promotion gate badge from secret compliance and tier protection."""
+    if exposed_literals > 0 and is_protected:
+        return {"label": "Blocked", "tone": "crimson"}
+    if float(compliance_pct) >= 100.0 and exposed_literals == 0:
+        return {"label": "Promotion Ready", "tone": "sage"}
+    return {"label": "Needs Hardening", "tone": "amber"}
