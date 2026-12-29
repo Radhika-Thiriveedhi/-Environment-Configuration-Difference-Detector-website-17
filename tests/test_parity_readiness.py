@@ -65,3 +65,8 @@ def test_workspace_parity_grade_b_and_c():
     assert b_res["grade"] == "B" and b_res["blocked_count"] == 0
     c_res = summarize_workspace_parity_readiness([{"promotion_gate": {"label": "Blocked"}, "environment_name": "Prod", "compliance": {"exposed_literals": 2}}])
     assert c_res["grade"] == "C" and c_res["blocked_count"] == 1
+
+
+def test_headline_lists_blocked_env():
+    msg = format_parity_headline([{"environment_name": "Prod-EU", "promotion_gate": {"label": "Blocked"}, "compliance": {"exposed_literals": 3}}])
+    assert "Prod-EU (3 exposed)" in msg
