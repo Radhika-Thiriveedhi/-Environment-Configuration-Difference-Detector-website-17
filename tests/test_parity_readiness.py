@@ -53,3 +53,8 @@ def test_parity_endpoint_headers(app_factory):
     resp = app_factory("parhdr", seed_data=False).test_client().get("/api/analytics/parity")
     assert resp.headers.get("X-Content-Type-Options") == "nosniff"
     assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
+
+
+def test_audit_environment_without_config():
+    res = audit_environment_readiness({"id": 2, "name": "Empty", "tier": "testing", "is_protected": 0}, None)
+    assert res["has_active_config"] is False and res["total_keys"] == 0 and res["compliance"]["compliant"] is True
