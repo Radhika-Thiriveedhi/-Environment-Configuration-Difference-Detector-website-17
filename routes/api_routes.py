@@ -164,3 +164,17 @@ def api_workspace_parity_readiness():
         flat = ConfigFlattener.flatten(cfg["parsed_data"]) if cfg else {}
         audits.append(audit_environment_readiness(env, flat))
     return jsonify({"ok": True, "parity": summarize_workspace_parity_readiness(audits), "environments": audits})
+
+
+@api_bp.route("/environments/<int:env_id>/parity-audit")
+def api_single_environment_parity(env_id: int):
+    """Return secret compliance and promotion gate audit for a single environment."""
+    from analyzer.parity_readiness import audit_environment_readiness
+    from comparator.config_flattener import ConfigFlattener
+
+    env, err = _load_environment_or_404(env_id)
+    if err is not None:
+        return err
+    cfg = ConfigurationModel.get_active_for_environment(int(env["id"]))
+    flat = ConfigFlattener.flatten(cfg["parsed_data"]) if cfg else {}
+    return jsonify({"ok": True, "audit": audit_environment_readiness(env, flat)})
