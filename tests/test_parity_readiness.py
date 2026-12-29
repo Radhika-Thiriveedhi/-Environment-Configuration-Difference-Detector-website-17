@@ -43,3 +43,7 @@ def test_hardening_unblocks_protected_tier(app_factory):
     assert client.get("/api/environments/1/parity-audit").get_json()["audit"]["promotion_gate"]["label"] == "Blocked"
     client.post("/upload", data={"mode": "paste", "environment_id": "1", "file_format": "json", "raw_text": '{"security":{"secret_key":"${PROD_SECRET}"}}'})
     assert client.get("/api/environments/1/parity-audit").get_json()["audit"]["promotion_gate"]["label"] == "Promotion Ready"
+
+
+def test_empty_workspace_parity_grade_a():
+    assert summarize_workspace_parity_readiness([]) == {"evaluated_environments": 0, "ready_count": 0, "blocked_count": 0, "grade": "A"}
