@@ -14,3 +14,8 @@
 
 - `GET /api/analytics/drift` — Cross-run weighted drift index summary.
 - `GET /api/comparisons/<id>/drift-analytics` — Ranked section hotspots for a comparison.
+
+## Parity Readiness Endpoints
+
+- `GET /api/analytics/parity` — Cross-environment promotion gate summary.
+- `GET /api/environments/<id>/parity-audit` — Single-environment secret compliance & gate status.
