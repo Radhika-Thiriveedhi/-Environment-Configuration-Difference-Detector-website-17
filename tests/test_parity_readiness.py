@@ -16,3 +16,9 @@ def test_secret_compliance_and_gate_badges():
     assert format_promotion_gate_badge(100.0, 0, True)["label"] == "Promotion Ready"
     assert format_promotion_gate_badge(50.0, 1, True)["label"] == "Blocked"
     assert format_promotion_gate_badge(50.0, 1, False)["label"] == "Needs Hardening"
+
+
+def test_section_density_and_headline():
+    density = summarize_section_key_density({"db.host": "a", "db.port": 5432, "app.name": "cw"})
+    assert density[0] == {"section": "db", "key_count": 2}
+    assert "Zero protected" in format_parity_headline([])
