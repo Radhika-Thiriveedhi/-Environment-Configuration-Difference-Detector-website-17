@@ -47,3 +47,9 @@ def test_hardening_unblocks_protected_tier(app_factory):
 
 def test_empty_workspace_parity_grade_a():
     assert summarize_workspace_parity_readiness([]) == {"evaluated_environments": 0, "ready_count": 0, "blocked_count": 0, "grade": "A"}
+
+
+def test_parity_endpoint_headers(app_factory):
+    resp = app_factory("parhdr", seed_data=False).test_client().get("/api/analytics/parity")
+    assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+    assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
