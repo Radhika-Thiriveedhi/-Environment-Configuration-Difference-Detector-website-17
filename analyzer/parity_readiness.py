@@ -72,3 +72,12 @@ def summarize_workspace_parity_readiness(audits: list[dict[str, Any]]) -> dict[s
     blocked = sum(1 for a in audits if a["promotion_gate"]["label"] == "Blocked")
     grade = "A" if blocked == 0 and ready == len(audits) else ("B" if blocked == 0 else "C")
     return {"evaluated_environments": len(audits), "ready_count": ready, "blocked_count": blocked, "grade": grade}
+
+
+def format_parity_headline(audits: list[dict[str, Any]]) -> str:
+    """Render concise workspace secret compliance headline."""
+    blocked = [a for a in audits if a["promotion_gate"]["label"] == "Blocked"]
+    if not blocked:
+        return "Zero protected environments blocked on exposed secrets."
+    names = ", ".join(f"{a['environment_name']} ({a['compliance']['exposed_literals']} exposed)" for a in blocked[:3])
+    return f"Blocked environments requiring vault placeholders: {names}"
