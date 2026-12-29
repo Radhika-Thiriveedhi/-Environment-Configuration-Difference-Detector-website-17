@@ -34,7 +34,11 @@ def run_smoke_verification() -> dict:
         client.post("/environments/add", data={"name": "Smoke Env", "tier": "testing"})
         envs = client.get("/api/environments").get_json()["environments"]
         comps = client.get("/api/comparisons").get_json()["comparisons"]
-        return {"ok": True, "env_count": len(envs), "comparison_count": len(comps)}
+        cid = comps[0]["id"]
+        for extra in ("/api/analytics/drift", "/api/analytics/parity", f"/api/comparisons/{cid}/drift-analytics", "/api/environments/1/parity-audit"):
+            if client.get(extra).status_code != 200:
+                raise RuntimeError(f"Smoke GET {extra} failed")
+        return {"ok": True, "env_count": len(envs), "comparison_count": len(comps), "analytics_checked": True}
 
 
 if __name__ == "__main__":
