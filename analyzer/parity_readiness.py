@@ -31,3 +31,13 @@ def format_promotion_gate_badge(compliance_pct: float, exposed_literals: int, is
     if float(compliance_pct) >= 100.0 and exposed_literals == 0:
         return {"label": "Promotion Ready", "tone": "sage"}
     return {"label": "Needs Hardening", "tone": "amber"}
+
+
+def summarize_section_key_density(flat_cfg: dict[str, Any]) -> list[dict[str, Any]]:
+    """Count configuration settings per top-level section sorted descending."""
+    buckets: dict[str, int] = {}
+    for key_path in flat_cfg or {}:
+        sec = key_path.split(".", 1)[0]
+        buckets[sec] = buckets.get(sec, 0) + 1
+    rows = [{"section": k, "key_count": v} for k, v in buckets.items()]
+    return sorted(rows, key=lambda r: (-r["key_count"], r["section"]))
