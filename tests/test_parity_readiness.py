@@ -58,3 +58,10 @@ def test_parity_endpoint_headers(app_factory):
 def test_audit_environment_without_config():
     res = audit_environment_readiness({"id": 2, "name": "Empty", "tier": "testing", "is_protected": 0}, None)
     assert res["has_active_config"] is False and res["total_keys"] == 0 and res["compliance"]["compliant"] is True
+
+
+def test_workspace_parity_grade_b_and_c():
+    b_res = summarize_workspace_parity_readiness([{"promotion_gate": {"label": "Needs Hardening"}}])
+    assert b_res["grade"] == "B" and b_res["blocked_count"] == 0
+    c_res = summarize_workspace_parity_readiness([{"promotion_gate": {"label": "Blocked"}, "environment_name": "Prod", "compliance": {"exposed_literals": 2}}])
+    assert c_res["grade"] == "C" and c_res["blocked_count"] == 1
