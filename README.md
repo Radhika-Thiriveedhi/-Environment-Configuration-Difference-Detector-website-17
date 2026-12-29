@@ -67,3 +67,9 @@ pytest -v
 python scripts/check_quality.py
 python scripts/verify_platform.py
 ```
+
+## Analytics & Governance APIs
+
+- Weighted Drift Analytics (`GET /api/analytics/drift`) — [docs/DRIFT_ANALYTICS.md](docs/DRIFT_ANALYTICS.md)
+- Promotion & Parity Readiness (`GET /api/analytics/parity`) — [docs/PARITY_READINESS.md](docs/PARITY_READINESS.md)
+- [Contributors Roster](docs/CONTRIBUTORS.md) & [Contribution Guide](docs/CONTRIBUTING_GUIDE.md)
